@@ -1,0 +1,33 @@
+# web-form-autosave/backend/Dockerfile.backend
+FROM python:3.13.5-slim-bookworm
+
+ENV PYTHONUNBUFFERED 1
+ENV PYTHONDONTWRITEBYTECODE 1
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# --- IMPORTANT CHANGE HERE ---
+# Copy ALL requirements files from the directory
+COPY requirements/*.txt /app/requirements/
+
+# Install local development requirements (which usually include base.txt via -r)
+RUN pip install --no-cache-dir -r /app/requirements/local.txt
+
+# Copy Cookiecutter-Django's entrypoint and start scripts
+COPY ./compose/production/django/entrypoint /entrypoint
+COPY ./compose/local/django/start /start
+RUN sed -i 's/\r$//g' /entrypoint /start
+RUN chmod +x /entrypoint /start
+
+# Copy your entire Django project code
+COPY . /app
+RUN chown -R 1000:1000 /app
+
+EXPOSE 8000
+
+CMD ["/start"]

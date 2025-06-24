@@ -1,0 +1,70 @@
+services:
+  postgres: # Database service
+    build:
+      context: ./backend # Build context is the backend folder
+      dockerfile: ./compose/production/postgres/Dockerfile # Path to its Dockerfile within backend/
+    image: web_form_autosave_postgres_local # Custom image name
+    container_name: web_form_autosave_postgres # Friendly container name
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # Persistent volume for data
+      - postgres_data_backups:/backups # Volume for backups
+    environment:
+      POSTGRES_DB: webformdb # Database name
+      POSTGRES_USER: webformuser # Database user
+      POSTGRES_PASSWORD: webformpassword # Database password
+    ports:
+      - "5432:5432" # Expose for local access (optional, but good for dev/tools)
+    healthcheck: # Ensure DB is ready before other services start
+      test: ["CMD-SHELL", "pg_isready -U webformuser -d webformdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis: # Redis service for Celery and caching
+    image: docker.io/redis:6-alpine # Lightweight Redis image
+    container_name: web_form_autosave_redis
+    volumes:
+      - redis_data:/data # Persistent volume for Redis data
+
+  django: # Django Backend service
+    build:
+      context: ./backend # Build context is the backend folder
+      dockerfile: Dockerfile.backend # Path to our custom backend Dockerfile
+    image: web_form_autosave_django_local # Custom image name
+    container_name: web_form_autosave_django
+    volumes:
+      - ./backend:/app:z # Mount host backend code to container /app for live reloading
+      - /app/static # For Django static files
+      - /app/media # For Django media files
+    env_file: # Load environment variables
+      - ./backend/.envs/.local/.django
+      - ./backend/.envs/.local/.postgres # Used by Django for DATABASE_URL
+    ports:
+      - "8000:8000" # Django dev server port
+    depends_on: # Ensure dependencies are up
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: on-failure # Restart if it crashes
+    command: /start # Cookiecutter's default entrypoint script
+
+  frontend: # React Frontend service
+    build:
+      context: ./frontend # Build context is the frontend folder
+      dockerfile: Dockerfile.dev # Path to our custom frontend dev Dockerfile
+    image: web_form_autosave_frontend_local # Custom image name
+    container_name: web_form_autosave_frontend
+    ports:
+      - "3000:80" # React dev server port
+    env_file: # Load environment variables
+      - ./frontend/.env
+    depends_on:
+      - django # Frontend depends on backend for API calls
+    restart: on-failure
+
+
+volumes: # Define named volumes for data persistence
+  postgres_data: {}
+  postgres_data_backups: {}
+  redis_data: {}

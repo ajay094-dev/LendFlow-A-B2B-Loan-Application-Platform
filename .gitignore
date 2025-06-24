@@ -48,3 +48,38 @@ Thumbs.db
 *.mov
 *.wmv
 
+
+# --- Sensitive Environment Variables ---
+.env
+backend/.envs/.local/.django
+backend/.envs/.local/.postgres
+backend/.envs/.local/.redis
+backend/.envs/.production/.django
+backend/.envs/.production/.postgres
+backend/.envs/.production/.redis
+frontend/.env
+
+# --- Python Virtual Environment ---
+venv/
+*.pyc
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+db.sqlite3
+
+# --- Node.js / Frontend ---
+node_modules/
+# package-lock.json      # Keep this if you want strict dependency versions across environments
+npm-debug.log
+yarn-error.log
+build/
+.web-build/
+.parcel-cache/
+.eslintcache/
+
+# --- IDE files (VS Code) ---
+.vscode/
+
+# --- Docker specific generated files ---
+.docker/
