@@ -190,6 +190,7 @@ function App() {
     setFormData((prev) => ({
       ...prev,
       currentStep: prev.currentStep - 1,
+      isCompleted: false,
     }));
   }, []);
 
@@ -252,6 +253,7 @@ function App() {
             onSubmit={handleSubmit}
             isSaving={isSaving}
             isCompleted={formData.isCompleted}
+            onBack={handleBack}
           />
         );
       default:

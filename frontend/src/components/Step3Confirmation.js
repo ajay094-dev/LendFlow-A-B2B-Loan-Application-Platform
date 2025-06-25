@@ -1,7 +1,7 @@
 import React from 'react';
-import { Box, Button, Text, VStack, Heading } from '@chakra-ui/react';
+import { Box, Button, Text, VStack, Heading, Flex, Spacer } from '@chakra-ui/react';
 
-const Step3Confirmation = ({ formData, onSubmit, isSaving, isCompleted }) => {
+const Step3Confirmation = ({ formData, onSubmit, isSaving, isCompleted, onBack }) => {
   return (
     <Box textAlign="center">
       {isCompleted ? (
@@ -28,9 +28,15 @@ const Step3Confirmation = ({ formData, onSubmit, isSaving, isCompleted }) => {
                 (Sensitive data is masked for your protection.)
             </Text>
           </Box>
-          <Button colorScheme="brand" onClick={onSubmit} isLoading={isSaving} loadingText="Submitting..." width="full" mt={6} size="md">
-            Confirm & Submit
-          </Button>
+          <Flex mt={6}> 
+            <Button variant="outline" colorScheme="gray" onClick={onBack} isDisabled={isSaving} size="md">
+              Back
+            </Button>
+            <Spacer /> 
+            <Button colorScheme="brand" onClick={onSubmit} isLoading={isSaving} loadingText="Submitting..." size="md">
+              Confirm & Submit
+            </Button>
+          </Flex>
         </VStack>
       )}
     </Box>

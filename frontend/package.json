@@ -5,20 +5,21 @@
   "dependencies": {
     "@chakra-ui/icons": "^2.1.1",
     "@chakra-ui/react": "^2.8.2",
-    "@hookform/resolvers": "^2.9.10",  
+    "@hookform/resolvers": "^2.9.10",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^13.4.0", 
+    "@testing-library/react": "^13.4.0",
     "@testing-library/user-event": "^13.5.0",
     "axios": "^1.6.8",
     "lodash": "^4.17.21",
-    "react": "^18.2.0", 
-    "react-dom": "^18.2.0", 
-    "react-hook-form": "^7.51.0",           
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-hook-form": "^7.51.0",
     "react-hot-toast": "^2.5.1",
+    "react-input-mask": "^2.0.4",
     "react-scripts": "5.0.1",
     "web-vitals": "^2.1.4",
-    "yup": "^1.4.0" 
+    "yup": "^1.4.0"
   },
   "scripts": {
     "start": "react-scripts start",
