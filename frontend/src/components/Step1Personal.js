@@ -12,29 +12,8 @@ import {
 } from '@chakra-ui/react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
-
-const personalInfoSchema = yup.object().shape({
-  first_name: yup.string().trim().required('First name is required.')
-    .min(2, 'First name must be at least 2 characters.')
-    .max(100, 'First name cannot exceed 100 characters.')
-    .matches(/^[a-zA-Z\s'-]+$/, 'First name contains invalid characters.'),
-  last_name: yup.string().trim().required('Last name is required.')
-    .min(2, 'Last name must be at least 2 characters.')
-    .max(100, 'Last name cannot exceed 100 characters.')
-    .matches(/^[a-zA-Z\s'-]+$/, 'Last name contains invalid characters.'),
-  email: yup.string().trim().required('Email is required.').email('Invalid email format.'),
-  phone_number: yup.string().trim().required('Phone number is required.')
-    .matches(/^\D*\d{10}\D*$/, 'Phone number must be 10 digits.'),
-  street: yup.string().trim().required('Address is required.').max(255, 'Address is too long.'),
-  city: yup.string().trim().required('City is required.').max(100, 'City name is too long.'),
-  state: yup.string().trim().required('State is required.')
-    .oneOf([
-      'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ', 'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY'
-    ], 'Invalid state selected.'),
-  zip_code: yup.string().trim().required('Zip code is required.')
-    .matches(/^\d{5}(-\d{4})?$/, 'Zip code must be 5 digits or 5+4 (e.g., 12345 or 12345-6789).'),
-});
+import { personalInfoSchema } from '../schemas/personalInfoSchema';
+import { states } from '../data/statesList';
 
 const Step1Personal = ({ formData, onChange, onNext, isSaving, serverErrors }) => { // Receive serverErrors
   const { register, handleSubmit, formState: { errors }, watch, setError, clearErrors } = useForm({ // Destructure setError, clearErrors
@@ -74,27 +53,7 @@ const Step1Personal = ({ formData, onChange, onNext, isSaving, serverErrors }) =
     onNext(data);
   };
 
-  const states = [
-    { value: '', label: 'Select a state' },
-    { value: 'AL', label: 'Alabama' }, { value: 'AK', label: 'Alaska' }, { value: 'AZ', label: 'Arizona' },
-    { value: 'AR', label: 'Arkansas' }, { value: 'CA', label: 'California' }, { value: 'CO', label: 'Colorado' },
-    { value: 'CT', label: 'Connecticut' }, { value: 'DE', label: 'Delaware' }, { value: 'FL', label: 'Florida' },
-    { value: 'GA', label: 'Georgia' }, { value: 'HI', label: 'Hawaii' }, { value: 'ID', 'label': 'Idaho' },
-    { value: 'IL', label: 'Illinois' }, { value: 'IN', label: 'Indiana' }, { value: 'IA', label: 'Iowa' },
-    { value: 'KS', label: 'Kansas' }, { value: 'KY', label: 'Kentucky' }, { value: 'LA', label: 'Louisiana' },
-    { value: 'ME', label: 'Maine' }, { value: 'MD', label: 'Maryland' }, { value: 'MA', label: 'Massachusetts' },
-    { value: 'MI', label: 'Michigan' }, { value: 'MN', label: 'Minnesota' }, { value: 'MS', label: 'Mississippi' },
-    { value: 'MO', label: 'Missouri' }, { value: 'MT', label: 'Montana' }, { value: 'NE', label: 'Nebraska' },
-    { value: 'NV', label: 'Nevada' }, { value: 'NH', label: 'New Hampshire' }, { value: 'NJ', label: 'New Jersey' },
-    { value: 'NM', label: 'New Mexico' }, { value: 'NY', label: 'New York' }, { value: 'NC', label: 'North Carolina' },
-    { value: 'ND', label: 'North Dakota' }, { value: 'OH', label: 'Ohio' }, { value: 'OK', label: 'Oklahoma' },
-    { value: 'OR', label: 'Oregon' }, { value: 'PA', label: 'Pennsylvania' }, { value: 'RI', label: 'Rhode Island' },
-    { value: 'SC', label: 'South Carolina' }, { value: 'SD', label: 'South Dakota' }, { value: 'TN', label: 'Tennessee' },
-    { value: 'TX', label: 'Texas' }, { value: 'UT', label: 'Utah' }, { value: 'VT', label: 'Vermont' },
-    { value: 'VA', label: 'Virginia' }, { value: 'WA', label: 'Washington' }, { value: 'WV', label: 'West Virginia' },
-    { value: 'WI', label: 'Wisconsin' }, { value: 'WY', label: 'Wyoming' }
-  ];
-
+  
   return (
     <Box as="form" onSubmit={handleSubmit(onSubmit)}>
       <VStack spacing={4} align="stretch">

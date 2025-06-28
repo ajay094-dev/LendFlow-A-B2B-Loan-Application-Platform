@@ -13,25 +13,8 @@ import {
 } from '@chakra-ui/react';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
 import InputMask from 'react-input-mask';
-
-const sensitiveInfoSchema = yup.object().shape({
-  ssn: yup.string()
-  .trim()
-  .required('SSN is required.')
-  .matches(/^\d{3}-\d{2}-\d{4}$/, 'SSN must be in the format XXX-XX-XXXX.')
-  .test('not-all-zeros', 'Invalid SSN.', value => value && value.replace(/\D/g, '') !== '000000000'),
-  dob: yup
-  .date()
-  .transform((value, originalValue) => {
-    return originalValue === '' ? null : new Date(originalValue);
-  })
-  .nullable()
-  .required('Birth Date is required.')
-  .max(new Date(new Date().setFullYear(new Date().getFullYear() - 16)), 'You must be at least 16 years old.')
-  .min(new Date(new Date().setFullYear(new Date().getFullYear() - 120)), 'Date of birth is too old.'),
-});
+import { sensitiveInfoSchema } from '../schemas/sensitiveInfoSchema';
 
 const Step2Sensitive = ({ formData, onChange, onNext, onBack, isSaving, serverErrors }) => { // Receive serverErrors
   const { register, handleSubmit, formState: { errors }, watch, setError, clearErrors, control } = useForm({ // Destructure setError, clearErrors
