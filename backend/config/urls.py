@@ -21,7 +21,9 @@ urlpatterns = [
     # User management
     path("users/", include("backend.users.urls", namespace="users")),
     path("accounts/", include("allauth.urls")),
-    path("api/", include("user_onboarding.urls")), # NEW
+    path("apiUser/", include("user_onboarding.urls")), # NEW
+    path('api/', include('loanapp.urls')),
+
     # Your stuff: custom urls includes go here
     # ...
     # Media files
