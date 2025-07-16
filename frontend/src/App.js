@@ -290,7 +290,10 @@ import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from 'react-query';
 import { LoanFormProvider } from './context/LoanFormContext';
+import { AuthProvider } from './context/AuthContext';
 import LoanFormRoutes from './routes/LoanFormRoutes';
+import LoginPage from './pages/Login';
+import ProtectedRoute from './routes/ProtectedRoute';
 
 // Create a client
 const queryClient = new QueryClient();
@@ -299,8 +302,13 @@ function App() {
   return (
     // Provide the client to your App
     <QueryClientProvider client={queryClient}>
+      <AuthProvider>
       <BrowserRouter>
         <Routes>
+           <Route path="/login" element={<LoginPage />} />
+           <Route path="/" element={<LoginPage />} />
+
+            <Route element={<ProtectedRoute />}>
           <Route
             path="/loan/*"
             element={
@@ -310,8 +318,10 @@ function App() {
               </LoanFormProvider>
             }
           />
+            </Route>
         </Routes>
       </BrowserRouter>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

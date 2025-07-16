@@ -1,60 +1,54 @@
 import React, { createContext, useContext, useReducer } from 'react';
 import { useQuery, useMutation, useQueryClient } from 'react-query';
-import axios from 'axios'; 
+import axios from 'axios';
 
+// The context definition and reducer remain the same
 const LoanFormContext = createContext();
 
-// A reducer to handle complex state logic cleanly
 function formReducer(state, action) {
   switch (action.type) {
     case 'SET_DRAFT':
-      // Replace the entire state with data from the server
       return action.payload;
     case 'UPDATE_DRAFT':
-      // Merge new field values into the existing state
       return { ...state, ...action.payload };
     default:
       throw new Error(`Unhandled action type: ${action.type}`);
   }
 }
 
-// The Provider component that wraps your form
+// The Provider component with updated API calls
 export function LoanFormProvider({ children }) {
   const queryClient = useQueryClient();
   const [draft, dispatch] = useReducer(formReducer, {});
 
-  // 1. Fetch initial draft from the backend when the app loads
+  // --- 👇 CHANGE #1: Fetch the draft from the live API ---
   const { isLoading: isDraftLoading } = useQuery(
-    'loanDraft', // Unique key for this query
+    'loanDraft',
     async () => {
-      // In a real app, you'd fetch from your authenticated endpoint
-      // const { data } = await axios.get('/api/loan/draft/');
-      // For now, we'll simulate by checking localStorage once
-      const localData = localStorage.getItem('full_loan_draft');
-      return localData ? JSON.parse(localData) : {};
+      // This now calls your Django backend endpoint
+      const { data } = await axios.get('/api/loan/draft/');
+      return data;
     },
     {
       onSuccess: (data) => {
-        if (data) {
+        // If a draft exists on the server, populate our form state with it
+        if (data && Object.keys(data).length > 0) {
           dispatch({ type: 'SET_DRAFT', payload: data });
         }
       },
-      refetchOnWindowFocus: false, // Optional: prevent refetching on window focus
+      refetchOnWindowFocus: false, // Good practice for form data
     }
   );
 
-  // 2. Create a mutation for autosaving data to the backend
+  // --- 👇 CHANGE #2: Save the draft to the live API ---
   const { mutate: autosave, status: saveStatus } = useMutation(
     (updatedDraft) => {
-      // In a real app, this posts to your API
-      // return axios.post('/api/loan/draft/', updatedDraft);
-      // For now, we'll save the whole draft to localStorage
-      localStorage.setItem('full_loan_draft', JSON.stringify(updatedDraft));
-      return Promise.resolve(); // Simulate a successful API call
+      // This now sends the data to your Django backend
+      return axios.post('/api/loan/draft/', updatedDraft);
     },
     {
       onSuccess: () => {
-        // Invalidate the query to mark it as fresh
+        // This is a good practice for keeping data fresh, but optional
         queryClient.invalidateQueries('loanDraft');
       },
     }
@@ -62,7 +56,6 @@ export function LoanFormProvider({ children }) {
 
   const value = { draft, dispatch, autosave, saveStatus, isDraftLoading };
 
-  // Show a loading indicator while the initial draft is being fetched
   if (isDraftLoading) {
     return <div className="text-center mt-20">Loading Application...</div>;
   }
@@ -74,7 +67,7 @@ export function LoanFormProvider({ children }) {
   );
 }
 
-// 3. A custom hook to easily access the context
+// The custom hook remains the same
 export const useLoanForm = () => {
   const context = useContext(LoanFormContext);
   if (context === undefined) {

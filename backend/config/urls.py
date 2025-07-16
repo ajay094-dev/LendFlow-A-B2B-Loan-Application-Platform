@@ -21,7 +21,9 @@ urlpatterns = [
     # User management
     path("users/", include("backend.users.urls", namespace="users")),
     path("accounts/", include("allauth.urls")),
-    path("apiUser/", include("user_onboarding.urls")), # NEW
+    # path("apiUser/", include("user_onboarding.urls")), # NEW
+    path("api/auth/", include("dj_rest_auth.urls")), # For login, logout, user details
+    path("api/auth/registration/", include("dj_rest_auth.registration.urls")), # For registration
     path('api/', include('loanapp.urls')),
 
     # Your stuff: custom urls includes go here

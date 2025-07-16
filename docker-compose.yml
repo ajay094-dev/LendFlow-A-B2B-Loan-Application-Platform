@@ -51,16 +51,23 @@ services:
 
   frontend: # React Frontend service
     build:
-      context: ./frontend # Build context is the frontend folder
-      dockerfile: Dockerfile.dev # Path to our custom frontend dev Dockerfile
-    image: web_form_autosave_frontend_local # Custom image name
+      context: ./frontend
+      # This should point to a Dockerfile meant for DEVELOPMENT
+      dockerfile: Dockerfile.dev 
+    image: web_form_autosave_frontend_local
     container_name: web_form_autosave_frontend
+    volumes:
+      # Mount your host frontend code to the container for live-reloading
+      - ./frontend:/app
+      # This prevents the node_modules on your host from overwriting the one in the container
+      - /app/node_modules
     ports:
-      - "3000:80" # React dev server port
-    env_file: # Load environment variables
+      # Map host port 3000 to the container's React dev server port 3000
+      - "3000:3000" 
+    env_file:
       - ./frontend/.env
     depends_on:
-      - django # Frontend depends on backend for API calls
+      - django
     restart: on-failure
 
 

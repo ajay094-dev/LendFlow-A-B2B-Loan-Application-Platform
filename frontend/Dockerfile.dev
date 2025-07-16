@@ -1,32 +1,21 @@
-# web-form-autosave/frontend/Dockerfile
-# Stage 1: Build the React app
-FROM node:20-alpine AS builder 
-# Use 'AS builder' for the first stage
+# Use a Node.js base image
+FROM node:20-alpine
 
+# Set the working directory inside the container
 WORKDIR /app
 
-# Use a specific order to leverage Docker caching:
-# 1. Copy package.json and package-lock.json first
+# Copy package.json and package-lock.json to leverage Docker cache
 COPY package.json ./
-COPY package-lock.json ./ 
-# This needs to exist on the host before build
+COPY package-lock.json ./
 
-# 2. Run npm install (this layer is cached if package.json/lock don't change)
+# Install dependencies
 RUN npm install
 
-# 3. Copy the rest of the application code
-COPY . .
+# This is not needed because we will mount the code with a volume
+# COPY . . 
 
-# 4. Build the React app for production
-RUN npm run build
-
-# Stage 2: Serve the app with Nginx
-FROM nginx:alpine
-
-# Copy the built React app from the builder stage
-COPY --from=builder /app/build /usr/share/nginx/html
-
-
-EXPOSE 80 
-
-CMD ["nginx", "-g", "daemon off;"]
+# The command to start the React development server
+# The 'CMD' can often be omitted if your package.json 'start' script is 'react-scripts start'
+# or you can specify it here to be explicit.
+# This assumes your start script handles exposing the server on 0.0.0.0
+CMD ["npm", "start"]
