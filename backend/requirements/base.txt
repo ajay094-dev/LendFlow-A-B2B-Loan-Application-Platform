@@ -23,3 +23,4 @@ django-encrypted-model-fields
 cryptography # This is a dependency of django-encrypted-model-fields
 dj-rest-auth==5.0.1 # https://github.com/jazzband/dj-rest-auth
 djangorestframework-simplejwt==5.5.0 # https://github.com/jazzband/djangorestframework-simplejwt
+djangorestframework-camel-case

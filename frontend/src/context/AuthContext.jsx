@@ -43,13 +43,38 @@ export function AuthProvider({ children }) {
         }
     };
 
+    
+
+    const register = async (email, password1, password2) => {
+        // dj-rest-auth expects password confirmation field to be named 'password2'
+        const { data } = await axios.post('/api/auth/registration/', {
+            email,
+            password1,
+            password2,
+        });
+        // Note: We don't log the user in here. They must verify their email first.
+        return data; // Return the success message from the API
+    };
+
+    const refetchUser = async () => {
+        try {
+            const { data } = await axios.get('/api/auth/user/');
+            setUser(data);
+        } catch (error) {
+            setUser(null);
+        }
+    };
+
+
     // The value provided to consuming components
     const value = {
         user,
         isAuthenticated: !!user,
         login,
         logout,
+        register,
         isLoading,
+        refetchUser,
     };
 
     // Don't render the app until we've checked for a user

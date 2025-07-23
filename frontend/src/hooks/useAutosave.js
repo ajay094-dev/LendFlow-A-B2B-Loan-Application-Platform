@@ -2,33 +2,39 @@ import { useEffect, useRef } from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 import { useLoanForm } from '../context/LoanFormContext';
 
-export function useAutosave(watch) {
-  const { draft, dispatch, autosave } = useLoanForm();
+export function useAutosave(watch, stepKey) { 
+  const { dispatch, autosave } = useLoanForm();
   const isInitialRender = useRef(true);
 
-  // This debounced function will call our backend mutation
-  const debouncedSave = useDebouncedCallback((data) => {
-    autosave(data);
-  }, 1500); // Debounce for 1.5 seconds
+  const debouncedSave = useDebouncedCallback((payload) => {
+    autosave(payload);
+  }, 1500);
 
   useEffect(() => {
-    const subscription = watch((formData, { name, type }) => {
-      // Don't save on the very first render
+    const subscription = watch((formData) => {
       if (isInitialRender.current) {
         isInitialRender.current = false;
         return;
       }
+      
+      const cleanedData = { ...formData };
+      for (const key in cleanedData) {
+        if (cleanedData[key] === "") {
+          cleanedData[key] = null;
+        }
+      }
 
-      // 1. Immediately update the local state for a snappy UI
-      dispatch({ type: 'UPDATE_DRAFT', payload: formData });
+      // Dispatch the update to the local state
+      dispatch({ 
+        type: 'UPDATE_STEP_DATA', 
+        payload: { step: stepKey, data: cleanedData } 
+      });
 
-      // 2. Debounce the call to the backend
-      const fullDraft = { ...draft, ...formData };
-      debouncedSave(fullDraft);
+      // Send the nested payload to the backend
+      const payload = { [stepKey]: cleanedData };
+      debouncedSave(payload);
     });
 
     return () => subscription.unsubscribe();
-  }, [watch, dispatch, debouncedSave, draft]);
-
-  // The component using this hook will get the status from useLoanForm()
+  }, [watch, dispatch, debouncedSave, stepKey]);
 }

@@ -1,112 +1,162 @@
 import React from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-
 import { useLoanForm } from '../../context/LoanFormContext';
 import { useAutosave } from '../../hooks/useAutosave';
-import ProgressStepper from './ProgressStepper';
 import SavingToast from '../SavingToast';
+import ProgressStepper from './ProgressStepper';
+import StepNavigation from './StepNavigation';
 
-// 1. Define the validation schema for this step with Yup
-const step1Schema = yup.object({
-  businessName: yup.string().required('Business legal name is required'),
-  structure: yup.string().required('Please select a business structure'),
-  ein: yup.string().matches(/^\d{2}-\d{7}$/, 'EIN must be in XX-XXXXXXX format').required('EIN is required'),
-  startDate: yup.date().typeError('A valid date is required').required('Inception date is required').max(new Date(), 'Date cannot be in the future'),
-  employees: yup.number().typeError('Must be a number').positive('Must be a positive number').integer().min(1, 'Must have at least one employee').required('Number of employees is required'),
+// Validation schema for the new Step 1 fields
+const schema = yup.object({
+    funding_purpose: yup.array().of(yup.string()).min(1, 'Please select at least one purpose').required(),
+    loan_amount: yup.number().typeError('Loan amount is required').positive().required(),
+    business_role: yup.string().required('Please select your role'),
+    business_name: yup.string().required('Business name is required'),
+    alternate_name: yup.string(),
+    business_address: yup.string().required('Address is required'),
+    city: yup.string().required('City is required'),
+    state: yup.string().required('State is required'),
+    zip_code: yup.string().required('Zip code is required'),
+    business_phone_number: yup.string().required('Phone number is required'),
+    is_franchise: yup.boolean(),
 });
 
+// A custom component for the selectable boxes
+const FundingPurposeBox = ({ name, value, control, label }) => {
+    return (
+        <Controller
+            name={name}
+            control={control}
+            render={({ field }) => {
+                const isSelected = field.value?.includes(value);
+                const toggleSelection = () => {
+                    const currentValues = field.value || [];
+                    const newValues = isSelected
+                        ? currentValues.filter(item => item !== value)
+                        : [...currentValues, value];
+                    field.onChange(newValues);
+                };
+                return (
+                    <button
+                        type="button"
+                        onClick={toggleSelection}
+                        className={`p-4 border rounded-lg text-center transition-all duration-200 ${isSelected ? 'bg-green-100 border-green-500 ring-2 ring-green-300' : 'bg-white border-gray-300 hover:border-gray-500'}`}
+                    >
+                        {/* You can add icons here */}
+                        <span className="font-medium">{label}</span>
+                    </button>
+                );
+            }}
+        />
+    );
+};
+
 export default function Step1BusinessDetails() {
-  const navigate = useNavigate();
-  
-  // 2. Get the form's data and save status from our central context
-  const { draft, saveStatus } = useLoanForm();
+    const navigate = useNavigate();
+    const { applicationData, saveStatus } = useLoanForm();
 
-  const {
-    register,
-    handleSubmit,
-    watch,
-    formState: { errors, isValid },
-  } = useForm({
-    resolver: yupResolver(step1Schema),
-    // 3. Populate the form with data from the central 'draft' object
-    defaultValues: draft,
-    mode: 'onChange', // Validate on each change for immediate user feedback
-  });
+    const {
+        register,
+        handleSubmit,
+        watch,
+        control, // <-- Get control for Controller
+        formState: { errors, isValid },
+    } = useForm({
+        resolver: yupResolver(schema),
+        defaultValues: applicationData.funding_info || {},
+        mode: 'onChange',
+    });
 
-  // 4. The autosave hook now works seamlessly in the background
-  useAutosave(watch);
+    useAutosave(watch, 'funding_info');
 
-  const onSubmit = (data) => {
-    // Autosave has already handled saving the data.
-    // The button's only job now is to navigate to the next step.
-    navigate('/loan/step-2');
-  };
+    const onSubmit = () => {
+        navigate('/loan/step-2');
+    };
 
-  // 5. Map the status from React Query ('loading', 'success', 'error') 
-  // to the status our Toast component expects ('saving', 'saved', 'error')
-  const toastStatus = {
-    loading: 'saving',
-    success: 'saved',
-    error: 'error',
-    idle: 'idle',
-  }[saveStatus];
+    return (
+        <div className="max-w-4xl mx-auto mt-8 px-4">
+            <ProgressStepper currentStep={1} />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {/* Main Form Content */}
+                <div className="md:col-span-2">
+                    <h2 className="text-2xl font-bold mb-2">Funding Information</h2>
+                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                        <div>
+                            <label className="block font-medium mb-2">How do you plan on using the funds? <span className="text-sm text-gray-500">(Select all that apply)</span></label>
+                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                                <FundingPurposeBox name="funding_purpose" value="Working Capital" label="Working Capital" control={control} />
+                                <FundingPurposeBox name="funding_purpose" value="Buy a Business" label="Buy a Business" control={control} />
+                                <FundingPurposeBox name="funding_purpose" value="Buy Equipment" label="Buy Equipment" control={control} />
+                                <FundingPurposeBox name="funding_purpose" value="Cover Payroll" label="Cover Payroll" control={control} />
+                                <FundingPurposeBox name="funding_purpose" value="Other" label="Other" control={control} />
+                            </div>
+                            {errors.funding_purpose && <p className="text-red-500 text-sm mt-1">{errors.funding_purpose.message}</p>}
+                        </div>
 
-  return (
-    <div className="max-w-2xl mx-auto mt-8 px-4">
-      <ProgressStepper currentStep={1} />
-      <h2 className="text-2xl font-bold mb-6">Step 1: Business Details</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <InputField label="How much money do you need?" name="loan_amount" register={register} error={errors.loan_amount} type="number" placeholder="50000" />
+                            <SelectField label="What is your role at this business?" name="business_role" register={register} error={errors.business_role} options={['Owner', 'Advisor', 'Employee']} />
+                        </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div>
-          <label className="block font-medium mb-1">Business Legal Name</label>
-          <input {...register('businessName')} className="w-full border px-3 py-2 rounded" placeholder="Acme Inc" />
-          {errors.businessName && <p className="text-red-500 text-sm mt-1">{errors.businessName.message}</p>}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <InputField label="Business Name" name="business_name" register={register} error={errors.business_name} />
+                            <InputField label="Alternate Name or DBA (Optional)" name="alternate_name" register={register} error={errors.alternate_name} />
+                        </div>
+
+                        <div>
+                            <InputField label="Business Address" name="business_address" register={register} error={errors.business_address} />
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <InputField label="City" name="city" register={register} error={errors.city} />
+                            <InputField label="State" name="state" register={register} error={errors.state} />
+                            <InputField label="Zip Code" name="zip_code" register={register} error={errors.zip_code} />
+                        </div>
+
+                        <InputField label="Business Phone Number" name="business_phone_number" type="tel" register={register} error={errors.business_phone_number} />
+
+                        <div className="flex items-center">
+                            <input type="checkbox" {...register('is_franchise')} id="is_franchise" className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" />
+                            <label htmlFor="is_franchise" className="ml-2 block text-sm text-gray-900">My business is part of a franchise</label>
+                        </div>
+                        <StepNavigation backPath="/dashboard" nextDisabled={!isValid} />
+                    </form>
+                </div>
+
+                {/* Sidebar */}
+                <div className="p-6 bg-green-50 rounded-lg">
+                    <h3 className="text-lg font-bold text-green-800">Step 1</h3>
+                    <h4 className="text-xl font-bold mt-1">Let's Get Started!</h4>
+                    <p className="mt-2 text-gray-600">We need to collect some information about your business to determine financing options for you.</p>
+                    <hr className="my-6" />
+                    <h4 className="font-semibold">Questions?</h4>
+                    <p className="mt-1 text-gray-600">Use the chat bot for assistance.</p>
+                    {/* Trustpilot/Entrust seals would go here */}
+                </div>
+            </div>
+            <SavingToast status={{ loading: 'saving', success: 'saved', error: 'error', idle: 'idle' }[saveStatus]} />
         </div>
-
-        <div>
-          <label className="block font-medium mb-1">Business Structure</label>
-          <select {...register('structure')} className="w-full border px-3 py-2 rounded">
-            <option value="">Select...</option>
-            <option value="LLC">LLC</option>
-            <option value="S-Corp">S-Corp</option>
-            <option value="C-Corp">C-Corp</option>
-            <option value="Partnership">Partnership</option>
-            <option value="Sole Proprietor">Sole Proprietor</option>
-          </select>
-          {errors.structure && <p className="text-red-500 text-sm mt-1">{errors.structure.message}</p>}
-        </div>
-
-        <div>
-          <label className="block font-medium mb-1">EIN</label>
-          <input {...register('ein')} className="w-full border px-3 py-2 rounded" placeholder="12-3456789" />
-          {errors.ein && <p className="text-red-500 text-sm mt-1">{errors.ein.message}</p>}
-        </div>
-
-        <div>
-          <label className="block font-medium mb-1">Business Inception Date</label>
-          <input {...register('startDate')} type="date" className="w-full border px-3 py-2 rounded" />
-          {errors.startDate && <p className="text-red-500 text-sm mt-1">{errors.startDate.message}</p>}
-        </div>
-
-        <div>
-          <label className="block font-medium mb-1">Number of Employees</label>
-          <input {...register('employees')} type="number" min="1" className="w-full border px-3 py-2 rounded" />
-          {errors.employees && <p className="text-red-500 text-sm mt-1">{errors.employees.message}</p>}
-        </div>
-
-        <button 
-          type="submit" 
-          disabled={!isValid} 
-          className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
-        >
-          Save & Continue
-        </button>
-      </form>
-      
-      <SavingToast status={toastStatus} />
-    </div>
-  );
+    );
 }
+
+// Helper components
+const InputField = ({ label, name, type = "text", register, error, placeholder }) => (
+    <div>
+        <label className="block font-medium mb-1">{label}</label>
+        <input type={type} {...register(name)} placeholder={placeholder} className="w-full border px-3 py-2 rounded border-gray-300 focus:ring-indigo-500 focus:border-indigo-500" />
+        {error && <p className="text-red-500 text-sm mt-1">{error.message}</p>}
+    </div>
+);
+
+const SelectField = ({ label, name, register, error, options }) => (
+    <div>
+        <label className="block font-medium mb-1">{label}</label>
+        <select {...register(name)} className="w-full border px-3 py-2 rounded border-gray-300 focus:ring-indigo-500 focus:border-indigo-500">
+            <option value="">Select...</option>
+            {options.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+        </select>
+        {error && <p className="text-red-500 text-sm mt-1">{error.message}</p>}
+    </div>
+);

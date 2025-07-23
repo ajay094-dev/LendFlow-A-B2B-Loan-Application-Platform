@@ -1,19 +1,124 @@
 # loanapp/serializers.py
 
 from rest_framework import serializers
-from .models import LoanDraft
+from .models import  LoanApplication, Prequalification
+from django.contrib.auth import get_user_model
 
-class LoanDraftSerializer(serializers.ModelSerializer):
+from .models import (
+    LoanApplication,
+    FundingInfo,
+    CompanyInfo,
+    FinancialInfo,
+    OwnershipInfo,
+    DocumentInfo,
+    Prequalification,
+)
+
+# A serializer for each piece of the application
+class FundingInfoSerializer(serializers.ModelSerializer):
     class Meta:
-        model = LoanDraft
-        # Exclude user and timestamps, as they are handled automatically
-        exclude = ('user', 'created_at', 'updated_at')
+        model = FundingInfo
+        exclude = ["id", "application"]
 
-    def to_internal_value(self, data):
-        """
-        Convert any empty strings "" to None (null) before validation.
-        """
-        for key, value in data.items():
-            if value == "":
-                data[key] = None
-        return super().to_internal_value(data)
+class CompanyInfoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CompanyInfo
+        exclude = ["id", "application"]
+
+class FinancialInfoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FinancialInfo
+        exclude = ["id", "application"]
+
+class OwnershipInfoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OwnershipInfo
+        exclude = ["id", "application"]
+
+class DocumentInfoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DocumentInfo
+        exclude = ["id", "application"]
+
+
+# The main serializer that combines all the pieces
+class LoanApplicationDetailSerializer(serializers.ModelSerializer):
+    funding_info = FundingInfoSerializer()
+    company_info = CompanyInfoSerializer()
+    financial_info = FinancialInfoSerializer()
+    ownership_info = OwnershipInfoSerializer()
+    document_info = DocumentInfoSerializer()
+
+    class Meta:
+        model = LoanApplication
+        fields = [
+            "user",
+            "status",
+            "funding_info",
+            "company_info",
+            "financial_info",
+            "ownership_info",
+            "document_info",
+            "updated_at",
+        ]
+
+class PrequalificationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Prequalification
+        # List all the fields the frontend will send
+        fields = [
+            "first_name",
+            "last_name",
+            "email",
+            "phone_number",
+            "loan_amount",
+            "loan_purpose",
+            "loan_term_months",
+            "credit_score_range",
+            "annual_revenue",
+            "years_in_business",
+        ]
+
+
+User = get_user_model()
+
+class CompleteRegistrationSerializer(serializers.Serializer):
+    """
+    Serializer for creating a user account from a prequalification ID and password.
+    """
+    prequalification_id = serializers.IntegerField()
+    password1 = serializers.CharField(write_only=True)
+    password2 = serializers.CharField(write_only=True)
+
+    def validate(self, data):
+        if data['password1'] != data['password2']:
+            raise serializers.ValidationError({"password": "Passwords must match."})
+        
+        # Check if the prequalification record exists
+        try:
+            Prequalification.objects.get(pk=data['prequalification_id'])
+        except Prequalification.DoesNotExist:
+            raise serializers.ValidationError({"prequalification_id": "Invalid ID."})
+
+        return data
+
+
+
+class LoanApplicationListSerializer(serializers.ModelSerializer):
+    """
+    Serializer for listing submitted loan applications.
+    """
+    business_name = serializers.CharField(source='funding_info.business_name', read_only=True)
+    loan_amount = serializers.DecimalField(source='funding_info.loan_amount', max_digits=12, decimal_places=2, read_only=True)
+
+    class Meta:
+        model = LoanApplication
+        # Define the fields to show on the dashboard
+        fields = [
+            "user",
+            "business_name",
+            "loan_amount",
+            "status",
+            "created_at",
+        ]
+
