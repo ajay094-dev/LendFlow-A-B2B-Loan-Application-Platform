@@ -1,0 +1,27 @@
+# web-form-autosave/backend/.envs/.local/.django
+# General
+USE_DOCKER=yes
+IPYTHONDIR=/app/.ipython
+
+# --- Django Specific Settings ---
+DJANGO_SECRET_KEY=&ew!m&ns181_##-@fey$7doeo44n8s^t&tx2@04n8ugq2nui9w
+DJANGO_DEBUG=True
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,.backend.localhost,0.0.0.0
+CORS_ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+FIELD_ENCRYPTION_KEY=q0-Z_KMSo34xsOkp8M9NS_eveRUsrsN9WPpVncXlcfw=
+DJANGO_MAIL_BACKEND=django.core.mail.backends.console.EmailBackend # Emails print to console
+
+# Redis (used by Celery and caching)
+REDIS_URL=redis://redis:6379/0 # 'redis' matches service name in docker-compose.yml
+
+# Celery (if you enable it later, these are the defaults)
+CELERY_BROKER_URL=redis://redis:6379/0
+CELERY_RESULT_BACKEND=redis://redis:6379/0
+
+# Flower (Celery monitoring UI)
+CELERY_FLOWER_USER=dev_flower_user # CHANGE ME!
+CELERY_FLOWER_PASSWORD=dev_flower_password # CHANGE ME!
+
+# PostgreSQL Connection for Django's DATABASES setting
+DATABASE_URL=postgres://webformuser:webformpassword@postgres:5432/webformdb
+# Ensure values match the 'postgres' service environment in docker-compose.yml

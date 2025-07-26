@@ -7,6 +7,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation } from 'react-query';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
+import ReactGA from 'react-ga4';
 
 const passwordSchema = yup.object({
     password1: yup.string().min(8, 'Password must be at least 8 characters').required('Password is required'),
@@ -26,10 +27,27 @@ export default function PrequalificationResultPage() {
         resolver: yupResolver(passwordSchema),
     });
 
+    // -- GA4 EVENT: Track when the result page is viewed --
+    useEffect(() => {
+        if (result) {
+            ReactGA.event({
+                category: "Prequalification Funnel",
+                action: "Result Displayed",
+                label: result.is_eligible ? "Eligible" : "Not Eligible",
+            });
+        }
+    }, [result]);
+
     const { mutate: completeRegistration, isLoading } = useMutation(
         (data) => axios.post('/api/auth/complete-registration/', data),
         {
             onSuccess: async () => {
+                // -- GA4 EVENT: Track successful account creation (a key conversion) --
+                ReactGA.event({
+                    category: "Account Creation",
+                    action: "Registration Success",
+                    label: "From Prequalification",
+                });
                 setTimeout(() => {
                     refetchUser().then(() => {
                         setRegistrationComplete(true);

@@ -50,14 +50,14 @@ Thumbs.db
 
 
 # --- Sensitive Environment Variables ---
-.env
-backend/.envs/.local/.django
-backend/.envs/.local/.postgres
-backend/.envs/.local/.redis
-backend/.envs/.production/.django
-backend/.envs/.production/.postgres
-backend/.envs/.production/.redis
-frontend/.env
+# .env
+# backend/.envs/.local/.django
+# backend/.envs/.local/.postgres
+# backend/.envs/.local/.redis
+# backend/.envs/.production/.django
+# backend/.envs/.production/.postgres
+# backend/.envs/.production/.redis
+# frontend/.env
 
 # --- Python Virtual Environment ---
 venv/

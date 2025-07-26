@@ -5,6 +5,7 @@ import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation } from 'react-query';
 import axios from 'axios';
+import ReactGA from 'react-ga4';
 
 
 const schema = yup.object({
@@ -46,11 +47,21 @@ export default function PrequalificationPage() {
         // Validate only the fields from the first step before proceeding
         const isValid = await trigger(['loan_amount', 'loan_purpose', 'loan_term_months']);
         if (isValid) {
+            ReactGA.event({
+                category: "Prequalification Funnel",
+                action: "Complete Step 1",
+                label: "Loan Details",
+            });
             setStep(2);
         }
     };
     
     const onSubmit = (data) => {
+        ReactGA.event({
+            category: "Prequalification Funnel",
+            action: "Submit Form",
+            label: "Contact & Business Info",
+        });
         submitPrequal(data);
     };
 

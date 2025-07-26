@@ -13,6 +13,7 @@ import PrequalificationResultPage from './pages/PrequalificationResultPage';
 import PrequalificationPage from './pages/PrequalificationPage';
 import DashboardPage from './pages/DashboardPage';
 import ProtectedLayout from './layouts/ProtectedLayout';
+import BotpressChat from './components/BotpressChat'; 
 
 // Create a client
 const queryClient = new QueryClient();
@@ -48,6 +49,7 @@ function App() {
         </Routes>
       </BrowserRouter>
       </AuthProvider>
+      <BotpressChat />
     </QueryClientProvider>
   );
 }

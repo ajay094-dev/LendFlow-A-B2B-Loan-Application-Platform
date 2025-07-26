@@ -1,0 +1,4 @@
+# web-form-autosave/backend/.envs/.local/.postgres
+POSTGRES_DB=webformdb
+POSTGRES_USER=webformuser
+POSTGRES_PASSWORD=webformpassword
