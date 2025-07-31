@@ -1,27 +1,41 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form'; // Import useForm
+import { useForm } from 'react-hook-form'; 
 import { useLoanForm } from '../../context/LoanFormContext';
-import { useAutosave } from '../../hooks/useAutosave'; // Import useAutosave
+import { useAutosave } from '../../hooks/useAutosave'; 
 import ProgressStepper from './ProgressStepper';
 import SavingToast from '../SavingToast';
+import { useMutation } from 'react-query'; 
+import axios from 'axios'; 
 
 // Component for the file upload UI
 const FileUploader = ({ setValue, fieldName, label, description, fileReference }) => {
-    const [isUploading, setIsUploading] = useState(false);
+    const [isProcessing, setIsProcessing] = useState(false);
+    const [fileName, setFileName] = useState('');
 
     const handleFileSelect = (file) => {
         if (!file) return;
-        setIsUploading(true);
+        setIsProcessing(true);
+        setFileName(file.name);
 
-        // SIMULATE UPLOAD
-        console.log(`Simulating upload for ${file.name}...`);
-        setTimeout(() => {
-            const fakeFileId = `doc_ref_${Date.now()}`;
-            // Use setValue from react-hook-form to update the form state
-            setValue(fieldName, fakeFileId, { shouldDirty: true });
-            setIsUploading(false);
-        }, 2000);
+        // --- CONVERT FILE TO BASE64 ---
+        const reader = new FileReader();
+        reader.readAsDataURL(file); // Reads the file and converts it to a Data URL (which includes the Base64 string)
+        
+        reader.onload = () => {
+            console.log("File converted to Base64.");
+            const base64String = reader.result;
+            // Update the form state with the Base64 string
+            setValue(fieldName, base64String, { shouldDirty: true });
+            setIsProcessing(false);
+        };
+        
+        reader.onerror = (error) => {
+            console.error("Error converting file to Base64:", error);
+            setIsProcessing(false);
+            alert("Could not process the selected file.");
+        };
+        // -----------------------------
     };
 
     return (
@@ -29,13 +43,14 @@ const FileUploader = ({ setValue, fieldName, label, description, fileReference }
             <h3 className="font-semibold">{label}</h3>
             <p className="text-sm text-gray-500 mt-1">{description}</p>
             <div className="mt-4">
-                {isUploading ? <p className="text-blue-600">Uploading...</p> : 
-                 fileReference ? <div className="text-green-600 font-semibold">✔️ Uploaded</div> : 
+                {isProcessing ? <p className="text-blue-600">Processing file...</p> : 
+                 fileReference ? <div className="text-green-600 font-semibold">✔️ {fileName || 'File'} Uploaded</div> : 
                  <input type="file" onChange={(e) => handleFileSelect(e.target.files[0])} className="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-violet-50 file:text-violet-700 hover:file:bg-violet-100"/>}
             </div>
         </div>
     );
 };
+
 
 // Component for Bank Connection
 const BankConnection = ({ setValue, fieldName, connectionReference }) => {
@@ -85,11 +100,26 @@ export default function Step5Documents() {
     // Watch the values to enable/disable the final button
     const formValues = watch();
 
+    const { mutate: submitApplication} = useMutation(
+        () => axios.post('/api/application/submit/'),
+        {
+            onSuccess: () => {
+                // Navigate to the success page only after the API call succeeds
+                navigate('/loan/submitted');
+            },
+            onError: (error) => {
+                console.error("Final submission failed:", error);
+                alert("There was an error submitting your application. Please try again.");
+            }
+        }
+    );
+
+    // This function now triggers the API call
     const handleFinalSubmit = () => {
-        navigate('/loan/submitted');
+        submitApplication();
     };
 
-    const canFinish = formValues.bank_statements_ref || formValues.bank_connection_ref;
+    const canFinish = formValues.bank_statements_b64 || formValues.bank_connection_ref;
 
     return (
         <div className="max-w-4xl mx-auto mt-8 px-4">
@@ -112,9 +142,9 @@ export default function Step5Documents() {
                 <FileUploader
                     setValue={setValue}
                     label="Manually Upload 6 Months Business Bank Statements"
-                    fieldName="bank_statements_ref"
+                    fieldName="bank_statements_b64"
                     description="Upload the most recent PDF bank statements."
-                    fileReference={formValues.bank_statements_ref}
+                    fileReference={formValues.bank_statements_b64}
                 />
             </div>
 

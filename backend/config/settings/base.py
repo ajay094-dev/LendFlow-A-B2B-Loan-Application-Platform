@@ -3,6 +3,7 @@
 
 
 from pathlib import Path
+from datetime import timedelta
 
 import environ
 
@@ -300,6 +301,14 @@ REST_AUTH = {
     "JWT_AUTH_HTTPONLY": True, # Crucial for security
     "JWT_AUTH_COOKIE": "my-app-auth",
     "JWT_AUTH_REFRESH_COOKIE": "my-refresh-token",
+    "USER_DETAILS_SERIALIZER": "backend.users.api.serializers.UserDetailsSerializer",
+}
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
 }
 
 # This tells allauth to format the confirmation link for your frontend

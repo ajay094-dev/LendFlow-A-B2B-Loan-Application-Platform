@@ -64,7 +64,7 @@ class OwnershipInfo(models.Model):
 # Model for Step 5 Data
 class DocumentInfo(models.Model):
     application = models.OneToOneField(LoanApplication, on_delete=models.CASCADE, related_name='document_info')
-    bank_statements_ref = models.CharField(max_length=255, null=True, blank=True)
+    bank_statements_b64 = models.TextField(null=True, blank=True)
     bank_connection_ref = models.CharField(max_length=255, null=True, blank=True)
 
     

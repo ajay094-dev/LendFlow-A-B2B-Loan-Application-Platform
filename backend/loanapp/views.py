@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework import generics
+from rest_framework.permissions import IsAdminUser
 from django.contrib.auth import get_user_model, login, authenticate
 from rest_framework_simplejwt.tokens import RefreshToken
 from dj_rest_auth.jwt_auth import set_jwt_cookies
@@ -15,7 +16,8 @@ from .models import (
 )
 from .serializers import (
     LoanApplicationDetailSerializer, PrequalificationSerializer,
-    CompleteRegistrationSerializer, LoanApplicationListSerializer
+    CompleteRegistrationSerializer, LoanApplicationListSerializer,
+    AdminLoanApplicationSerializer
 )
 
 class ApplicationDataAPIView(APIView):
@@ -236,3 +238,26 @@ class UserApplicationStatusView(APIView):
 
         # If neither, they are a new user
         return Response({"status": "NEW_USER"})
+
+class AdminLoanApplicationDetailView(generics.RetrieveAPIView):
+    """
+    Provides all details for a single loan application.
+    Accessible only by admin/staff users.
+    """
+    queryset = LoanApplication.objects.all()
+    serializer_class = AdminLoanApplicationSerializer
+    permission_classes = [IsAdminUser] # Restricts access to staff users
+
+
+# backend/loanapp/views.py
+
+class AdminLoanApplicationListView(generics.ListAPIView):
+    """
+    Lists all submitted LoanApplications for admin users.
+    """
+    serializer_class = LoanApplicationListSerializer
+    permission_classes = [IsAdminUser] # Restricts access to staff users
+
+    def get_queryset(self):
+        # Returns all applications, ordered by the most recent
+        return LoanApplication.objects.all().order_by("-created_at")

@@ -3,7 +3,7 @@
 from rest_framework import serializers
 from .models import  LoanApplication, Prequalification
 from django.contrib.auth import get_user_model
-
+from dj_rest_auth.serializers import UserDetailsSerializer as BaseUserDetailsSerializer
 from .models import (
     LoanApplication,
     FundingInfo,
@@ -115,6 +115,7 @@ class LoanApplicationListSerializer(serializers.ModelSerializer):
         model = LoanApplication
         # Define the fields to show on the dashboard
         fields = [
+            "id",
             "user",
             "business_name",
             "loan_amount",
@@ -122,3 +123,28 @@ class LoanApplicationListSerializer(serializers.ModelSerializer):
             "created_at",
         ]
 
+
+class AdminLoanApplicationSerializer(serializers.ModelSerializer):
+    """
+    A detailed, read-only serializer for admins to view a full application.
+    """
+    funding_info = FundingInfoSerializer(read_only=True)
+    company_info = CompanyInfoSerializer(read_only=True)
+    financial_info = FinancialInfoSerializer(read_only=True)
+    ownership_info = OwnershipInfoSerializer(read_only=True)
+    document_info = DocumentInfoSerializer(read_only=True)
+    user = serializers.StringRelatedField(read_only=True)
+
+    class Meta:
+        model = LoanApplication
+        fields = '__all__' # Include all fields for the admin
+
+
+class UserDetailsSerializer(BaseUserDetailsSerializer):
+    """
+    Custom user details serializer to include the 'is_staff' flag.
+    """
+    is_staff = serializers.BooleanField(read_only=True)
+
+    class Meta(BaseUserDetailsSerializer.Meta):
+        fields = BaseUserDetailsSerializer.Meta.fields + ('is_staff',)

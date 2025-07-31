@@ -1,9 +1,12 @@
 import React from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useState } from 'react';
 
-// Header Component
 const Header = () => {
-    // Styling for active navigation links
+    const { logout } = useAuth();
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false); // State for the dropdown
+
     const navLinkClasses = ({ isActive }) =>
         `px-4 py-2 font-semibold transition-colors rounded-md ${
             isActive ? 'bg-green-600 text-white' : 'text-gray-600 hover:bg-gray-100'
@@ -11,34 +14,60 @@ const Header = () => {
 
     return (
         <header className="bg-white shadow-md w-full p-4 flex justify-between items-center">
-            {/* Left Corner: Company Logo */}
+            {/* Left Corner */}
             <div className="flex-1">
                 <span className="text-xl font-bold text-gray-800">
                     <img src='/LendAPI_logo.png' alt="LendAPI Logo" className="h-8" />
                 </span>
             </div>
 
-            {/* Middle: Application View Link */}
+            {/* Middle */}
             <nav className="flex-1 flex justify-center">
                 <NavLink to="/loan/step-1" className={navLinkClasses}>
                     Application
                 </NavLink>
             </nav>
 
-            {/* Right Side: Dashboard & My Account */}
+            {/* Right Side */}
             <div className="flex-1 flex justify-end items-center space-x-6">
                 <NavLink to="/dashboard" className="text-gray-600 font-semibold hover:text-green-700">
                     Dashboard
                 </NavLink>
-                <button className="text-gray-600 font-semibold hover:text-green-700">
-                    My Account
-                </button>
+
+                {/* --- THIS IS THE NEW DROPDOWN --- */}
+                <div className="relative">
+                    <button
+                        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                        className="text-gray-600 font-semibold hover:text-green-700"
+                    >
+                        My Account
+                    </button>
+                    {isDropdownOpen && (
+                        <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-20">
+                            <NavLink
+                                to="/profile" // Link to a future profile page
+                                className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                onClick={() => setIsDropdownOpen(false)}
+                            >
+                                Profile
+                            </NavLink>
+                            <button
+                                onClick={() => {
+                                    logout();
+                                    setIsDropdownOpen(false);
+                                }}
+                                className="w-full text-left block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                            >
+                                Logout
+                            </button>
+                        </div>
+                    )}
+                </div>
+                {/* ---------------------------------- */}
             </div>
         </header>
     );
 };
-
-
 
 export default function ProtectedLayout() {
     return (

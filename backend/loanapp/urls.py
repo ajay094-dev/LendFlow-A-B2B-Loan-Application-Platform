@@ -8,7 +8,8 @@ from .views import (
     CompleteRegistrationAPIView,
     LoanApplicationListView,
     UserApplicationStatusView,
-)
+    AdminLoanApplicationDetailView,
+    AdminLoanApplicationListView)
 urlpatterns = [
     # Main endpoint for getting and autosaving application data
     path('application/data/', ApplicationDataAPIView.as_view(), name='application_data_api'),
@@ -21,4 +22,14 @@ urlpatterns = [
     path('application-status/', UserApplicationStatusView.as_view(), name='application_status_api'),
     path('prequalification/submit/', PrequalificationSubmitAPIView.as_view(), name='prequal_submit_api'),
     path('auth/complete-registration/', CompleteRegistrationAPIView.as_view(), name='complete_registration_api'),
+    path(
+        'admin/applications/<int:pk>/',
+        AdminLoanApplicationDetailView.as_view(),
+        name='admin_application_detail_api'
+    ),
+    path(
+        'admin/applications/',
+        AdminLoanApplicationListView.as_view(),
+        name='admin_application_list_api'
+    ),
 ]

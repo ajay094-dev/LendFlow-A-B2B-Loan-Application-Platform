@@ -14,7 +14,9 @@ import PrequalificationPage from './pages/PrequalificationPage';
 import DashboardPage from './pages/DashboardPage';
 import ProtectedLayout from './layouts/ProtectedLayout';
 import BotpressChat from './components/BotpressChat'; 
-
+import ApplicationDetailPage from './admin/ApplicationDetailPage';
+import AdminDashboard from './admin/AdminDashboard';
+import AdminRoute from './routes/AdminRoute';
 // Create a client
 const queryClient = new QueryClient();
 
@@ -44,6 +46,11 @@ function App() {
           />
           <Route path="/loan/submitted" element={<SubmissionSuccessPage />} />
           
+            </Route>
+            <Route element={<AdminRoute />}>
+                <Route path="/admin/dashboard" element={<AdminDashboard />} />
+                <Route path="/admin/application/:id" element={<ApplicationDetailPage />} />
+                {/* We'll add the detail page route here later */}
             </Route>
             </Route>
         </Routes>
