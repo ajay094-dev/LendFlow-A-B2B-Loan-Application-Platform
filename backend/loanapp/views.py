@@ -239,17 +239,16 @@ class UserApplicationStatusView(APIView):
         # If neither, they are a new user
         return Response({"status": "NEW_USER"})
 
-class AdminLoanApplicationDetailView(generics.RetrieveAPIView):
+class AdminLoanApplicationDetailView(generics.RetrieveUpdateAPIView): 
     """
-    Provides all details for a single loan application.
+    Provides and allows updates for a single loan application.
     Accessible only by admin/staff users.
     """
     queryset = LoanApplication.objects.all()
     serializer_class = AdminLoanApplicationSerializer
-    permission_classes = [IsAdminUser] # Restricts access to staff users
+    permission_classes = [IsAdminUser]
 
 
-# backend/loanapp/views.py
 
 class AdminLoanApplicationListView(generics.ListAPIView):
     """

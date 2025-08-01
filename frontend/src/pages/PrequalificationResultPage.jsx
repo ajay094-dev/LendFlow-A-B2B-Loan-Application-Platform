@@ -80,7 +80,7 @@ export default function PrequalificationResultPage() {
             <div className="w-full max-w-lg p-8 space-y-4 text-center bg-white rounded-lg shadow-md">
                 {result.is_eligible ? (
                     <>
-                        <h2 className="text-2xl font-bold text-green-600">🎉 Congratulations! You're Pre-Qualified!</h2>
+                        <h2 className="text-2xl font-bold text-purple-600">🎉 Congratulations! You're Pre-Qualified!</h2>
                         <p className="text-gray-700">You are eligible for a loan up to:</p>
                         <p className="text-4xl font-bold text-gray-900">${new Intl.NumberFormat().format(result.eligible_amount)}</p>
                         <hr className="my-6"/>
@@ -98,7 +98,7 @@ export default function PrequalificationResultPage() {
                                 <input type="password" {...register('password2')} className="w-full px-3 py-2 border rounded" />
                                 {errors.password2 && <p className="text-red-500 text-sm">{errors.password2.message}</p>}
                             </div>
-                            <button type="submit" disabled={isLoading} className="w-full px-4 py-2 mt-4 font-bold text-white bg-blue-600 rounded hover:bg-blue-700 disabled:bg-gray-400">
+                            <button type="submit" disabled={isLoading} className="w-full px-4 py-2 mt-4 font-bold text-white bg-purple-600 rounded hover:bg-purple-700 disabled:bg-gray-400">
                                 {isLoading ? 'Creating Account...' : 'Complete Application'}
                             </button>
                         </form>

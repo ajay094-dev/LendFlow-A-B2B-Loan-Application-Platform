@@ -45,7 +45,7 @@ export default function RegistrationPage() {
                 <h2 className="text-2xl font-bold text-center">Create an Account</h2>
                 
                 {successMessage ? (
-                    <p className="p-3 text-sm text-green-700 bg-green-100 rounded-md text-center">{successMessage}</p>
+                    <p className="p-3 text-sm text-purple-700 bg-purple-100 rounded-md text-center">{successMessage}</p>
                 ) : (
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                         {apiError && <p className="p-3 text-sm text-red-700 bg-red-100 rounded-md">{apiError}</p>}
@@ -68,7 +68,7 @@ export default function RegistrationPage() {
                             {errors.password2 && <p className="text-red-500 text-sm">{errors.password2.message}</p>}
                         </div>
 
-                        <button type="submit" disabled={isSubmitting} className="w-full px-4 py-2 font-bold text-white bg-blue-600 rounded hover:bg-blue-700 disabled:bg-gray-400">
+                        <button type="submit" disabled={isSubmitting} className="w-full px-4 py-2 font-bold text-white bg-purple-600 rounded hover:bg-purple-700 disabled:bg-gray-400">
                             {isSubmitting ? 'Registering...' : 'Register'}
                         </button>
                     </form>
@@ -76,7 +76,7 @@ export default function RegistrationPage() {
 
                 <p className="text-sm text-center text-gray-600">
                     Already have an account?{' '}
-                    <Link to="/login" className="font-medium text-blue-600 hover:underline">
+                    <Link to="/login" className="font-medium text-purple-600 hover:underline">
                         Log In
                     </Link>
                 </p>

@@ -91,7 +91,7 @@ const OwnerFormModal = ({ onSave, onCancel, defaultValues }) => {
 
                     <div className="flex justify-end space-x-4 pt-4">
                         <button type="button" onClick={onCancel} className="px-4 py-2 bg-gray-200 rounded-lg font-semibold hover:bg-gray-300">Cancel</button>
-                        <button type="submit" className="px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700">Save Owner</button>
+                        <button type="submit" className="px-4 py-2 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700">Save Owner</button>
                     </div>
                 </form>
             </div>
@@ -178,7 +178,7 @@ export default function Step4OwnershipInfo() {
                                     <td className="p-2">{owner.firstName} {owner.lastName}</td>
                                     <td className="p-2">{owner.ownershipPercentage}%</td>
                                     <td className="p-2">
-                                        <button onClick={() => openEditModal(index)} className="font-medium text-blue-600 hover:text-blue-800 mr-4">Edit</button>
+                                        <button onClick={() => openEditModal(index)} className="font-medium text-purple-600 hover:text-purple-800 mr-4">Edit</button>
                                         <button onClick={() => remove(index)} className="font-medium text-red-600 hover:text-red-800">Remove</button>
                                     </td>
                                 </tr>
@@ -189,7 +189,7 @@ export default function Step4OwnershipInfo() {
                     <p className="text-center text-gray-500 py-4">No owners have been added yet.</p>
                 )}
 
-                <button onClick={openAddModal} className="mt-4 font-medium text-green-600 hover:text-green-800">
+                <button onClick={openAddModal} className="mt-4 font-medium text-purple-600 hover:text-purple-800">
                     + Add Owner
                 </button>
                 {errors.owners && <p className="text-red-500 text-sm mt-2">{errors.owners.message || errors.owners.root?.message}</p>}

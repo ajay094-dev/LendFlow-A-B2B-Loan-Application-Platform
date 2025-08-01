@@ -43,8 +43,8 @@ const FileUploader = ({ setValue, fieldName, label, description, fileReference }
             <h3 className="font-semibold">{label}</h3>
             <p className="text-sm text-gray-500 mt-1">{description}</p>
             <div className="mt-4">
-                {isProcessing ? <p className="text-blue-600">Processing file...</p> : 
-                 fileReference ? <div className="text-green-600 font-semibold">✔️ {fileName || 'File'} Uploaded</div> : 
+                {isProcessing ? <p className="text-purple-600">Processing file...</p> : 
+                 fileReference ? <div className="text-purple-600 font-semibold">✔️ {fileName || 'File'} Uploaded</div> : 
                  <input type="file" onChange={(e) => handleFileSelect(e.target.files[0])} className="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-violet-50 file:text-violet-700 hover:file:bg-violet-100"/>}
             </div>
         </div>
@@ -69,8 +69,8 @@ const BankConnection = ({ setValue, fieldName, connectionReference }) => {
 
     if (connectionReference) {
         return (
-            <div className="p-6 border rounded-lg text-center bg-green-50 border-green-200">
-                <div className="text-lg font-semibold text-green-700">✔️ Bank Account Connected</div>
+            <div className="p-6 border rounded-lg text-center bg-purple-50 border-purple-200">
+                <div className="text-lg font-semibold text-purple-700">✔️ Bank Account Connected</div>
             </div>
         );
     }
@@ -78,7 +78,7 @@ const BankConnection = ({ setValue, fieldName, connectionReference }) => {
     return (
         <div className="p-6 border rounded-lg text-center">
              <h3 className="font-semibold text-lg">Connect Your Bank Instantly</h3>
-             <button onClick={handleConnect} disabled={status === 'connecting'} className="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-blue-700 disabled:bg-gray-400">
+             <button onClick={handleConnect} disabled={status === 'connecting'} className="mt-4 bg-purple-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-purple-700 disabled:bg-gray-400">
                 {status === 'connecting' ? 'Connecting...' : 'Connect Securely'}
             </button>
         </div>
@@ -161,7 +161,7 @@ export default function Step5Documents() {
                 <button 
                     onClick={handleFinalSubmit} 
                     disabled={!canFinish}
-                    className="bg-green-600 text-white px-8 py-3 rounded-lg font-bold disabled:bg-gray-400"
+                    className="bg-purple-600 text-white px-8 py-3 rounded-lg font-bold disabled:bg-gray-400"
                 >
                     Finish Application
                 </button>

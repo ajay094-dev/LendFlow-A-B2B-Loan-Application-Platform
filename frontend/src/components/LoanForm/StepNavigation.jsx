@@ -24,7 +24,7 @@ export default function StepNavigation({ backPath, nextDisabled }) {
                 <button
                     type="submit" // This button submits the form
                     disabled={nextDisabled}
-                    className="bg-green-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-green-700 disabled:bg-gray-400"
+                    className="bg-purple-500 text-white px-8 py-3 rounded-lg font-bold hover:bg-purple-700 disabled:bg-gray-400"
                 >
                     Next
                 </button>

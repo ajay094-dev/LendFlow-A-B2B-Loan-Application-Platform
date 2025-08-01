@@ -38,7 +38,7 @@ export default function EmailVerificationPage() {
                 )}
                 {status === 'success' && (
                     <>
-                        <h2 className="text-2xl font-bold text-green-600">✅ Success!</h2>
+                        <h2 className="text-2xl font-bold text-purple-600">✅ Success!</h2>
                         <p>Your email has been verified. Redirecting you to the login page...</p>
                     </>
                 )}
@@ -46,7 +46,7 @@ export default function EmailVerificationPage() {
                     <>
                         <h2 className="text-2xl font-bold text-red-600">❌ Verification Failed</h2>
                         <p className="text-gray-600">{errorMessage}</p>
-                        <Link to="/login" className="font-medium text-blue-600 hover:underline">
+                        <Link to="/login" className="font-medium text-purple-600 hover:underline">
                             Go to Login
                         </Link>
                     </>

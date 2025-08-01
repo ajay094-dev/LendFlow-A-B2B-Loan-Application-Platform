@@ -30,14 +30,14 @@ export default function ProgressStepper() {
           >
             <div
               className={`w-8 h-8 rounded-full flex items-center justify-center mx-auto mb-2 font-bold ${
-                isCurrent ? "bg-green-600 text-white" : isCompleted ? "bg-green-200 text-green-700" : "bg-gray-200 text-gray-500"
+                isCurrent ? "bg-purple-600 text-white" : isCompleted ? "bg-purple-200 text-purple-700" : "bg-gray-200 text-gray-500"
               }`}
             >
               {isCompleted ? '✔' : index + 1}
             </div>
             <span
               className={`text-xs font-semibold ${
-                isCurrent ? "text-green-700" : isCompleted ? "text-gray-600" : "text-gray-400"
+                isCurrent ? "text-purple-700" : isCompleted ? "text-gray-600" : "text-gray-400"
               }`}
             >
               {step.label}

@@ -31,6 +31,7 @@ export function AuthProvider({ children }) {
         // This will throw an error on failure, which we'll catch in the component
         const { data } = await axios.post('/api/auth/login/', { email, password });
         setUser(data.user); // The login response includes the user object
+        return data.user;
     };
 
     const logout = async () => {

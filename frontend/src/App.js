@@ -10,13 +10,16 @@ import RegistrationPage from './pages/RegistrationPage';
 import EmailVerificationPage from './pages/EmailVerificationPage';
 import SubmissionSuccessPage from './pages/SubmissionSuccessPage';
 import PrequalificationResultPage from './pages/PrequalificationResultPage';
-import PrequalificationPage from './pages/PrequalificationPage';
+import PrequalificationForm from './pages/PrequalificationForm';
 import DashboardPage from './pages/DashboardPage';
 import ProtectedLayout from './layouts/ProtectedLayout';
 import BotpressChat from './components/BotpressChat'; 
 import ApplicationDetailPage from './admin/ApplicationDetailPage';
 import AdminDashboard from './admin/AdminDashboard';
 import AdminRoute from './routes/AdminRoute';
+import AdminLayout from './admin/AdminLayout';
+import LandingPage from './pages/LandingPage';
+
 // Create a client
 const queryClient = new QueryClient();
 
@@ -30,9 +33,9 @@ function App() {
            <Route path="/login" element={<LoginPage />} />
            <Route path="/register" element={<RegistrationPage />} />
            <Route path="/verify-email/:key" element={<EmailVerificationPage />} />
-            <Route path="/prequalification" element={<PrequalificationPage />} />
+            <Route path="/prequalification" element={<PrequalificationForm />} />
             <Route path="/prequalification/result" element={<PrequalificationResultPage />} />
-            <Route path="/" element={<PrequalificationPage />} />
+            <Route path="/" element={<LandingPage />} />
             <Route element={<ProtectedRoute />}>
             <Route element={<ProtectedLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />
@@ -48,9 +51,10 @@ function App() {
           
             </Route>
             <Route element={<AdminRoute />}>
+              <Route element={<AdminLayout />}>
                 <Route path="/admin/dashboard" element={<AdminDashboard />} />
                 <Route path="/admin/application/:id" element={<ApplicationDetailPage />} />
-                {/* We'll add the detail page route here later */}
+              </Route>
             </Route>
             </Route>
         </Routes>

@@ -35,7 +35,7 @@ const ApplicationList = () => {
                                 <td className="p-2">{app.business_name}</td>
                                 <td className="p-2">${new Intl.NumberFormat().format(app.loan_amount)}</td>
                                 <td className="p-2">
-                                    <span className="px-2 py-1 text-sm font-semibold text-blue-800 bg-blue-100 rounded-full">
+                                    <span className="px-2 py-1 text-sm font-semibold text-purple-800 bg-purple-100 rounded-full">
                                         {app.status}
                                     </span>
                                 </td>
@@ -61,12 +61,12 @@ const PrequalifiedPrompt = ({ prequalAmount }) => {
                 <p className="text-lg text-gray-800 mb-2">
                     Congratulations! You are pre-qualified for up to
                 </p>
-                <p className="text-4xl font-bold text-green-600 mb-6">
+                <p className="text-4xl font-bold text-purple-600 mb-6">
                     ${new Intl.NumberFormat().format(prequalAmount)}
                 </p>
                 <Link
                     to="/loan/step-1"
-                    className="bg-blue-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-blue-700"
+                    className="bg-purple-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-purple-700"
                 >
                     Start Full Application
                 </Link>
@@ -83,7 +83,7 @@ const StartApplicationPrompt = () => {
             <p className="text-gray-700 mb-6">You have no submitted applications. Get started by seeing if you pre-qualify.</p>
             <Link
                 to="/prequalification"
-                className="bg-green-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-green-700"
+                className="bg-purple-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-purple-700"
             >
                 Start Prequalification
             </Link>

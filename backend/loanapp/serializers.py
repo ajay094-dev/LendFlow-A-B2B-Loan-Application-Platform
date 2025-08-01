@@ -126,7 +126,7 @@ class LoanApplicationListSerializer(serializers.ModelSerializer):
 
 class AdminLoanApplicationSerializer(serializers.ModelSerializer):
     """
-    A detailed, read-only serializer for admins to view a full application.
+    A detailed serializer for admins to view and update a full application.
     """
     funding_info = FundingInfoSerializer(read_only=True)
     company_info = CompanyInfoSerializer(read_only=True)
@@ -137,7 +137,11 @@ class AdminLoanApplicationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = LoanApplication
-        fields = '__all__' # Include all fields for the admin
+        fields = '__all__'
+        # Make the status field writable
+        read_only_fields = [
+            field.name for field in LoanApplication._meta.fields if field.name != 'status'
+        ]
 
 
 class UserDetailsSerializer(BaseUserDetailsSerializer):

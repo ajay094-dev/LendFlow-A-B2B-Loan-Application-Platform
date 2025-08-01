@@ -23,11 +23,14 @@ export default function LoginPage() {
     const onSubmit = async (data) => {
         try {
             setApiError(null);
-            await login(data.email, data.password);
-            // On successful login, redirect to the first step of the loan form
-            navigate('/loan/step-1');
+            const user = await login(data.email, data.password); 
+
+            if (user.is_staff) {
+                navigate('/admin/dashboard'); 
+            } else {
+                navigate('/dashboard');
+            }
         } catch (error) {
-            // If the API returns an error (e.g., 400 Bad Request for wrong credentials)
             setApiError('Invalid email or password. Please try again.');
             console.error('Login failed:', error);
         }
@@ -60,7 +63,7 @@ export default function LoginPage() {
                     <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="w-full px-4 py-2 font-bold text-white bg-blue-600 rounded hover:bg-blue-700 disabled:bg-gray-400"
+                        className="w-full px-4 py-2 font-bold text-white bg-purple-600 rounded hover:bg-purple-700 disabled:bg-gray-400"
                     >
                         {isSubmitting ? 'Logging in...' : 'Log In'}
                     </button>

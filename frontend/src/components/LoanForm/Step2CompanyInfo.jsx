@@ -39,7 +39,7 @@ const StructureBox = ({ control, name, value, label }) => {
                 <button
                     type="button"
                     onClick={() => field.onChange(value)}
-                    className={`p-4 border rounded-lg text-center transition-all duration-200 flex flex-col items-center justify-center h-28 ${field.value === value ? 'bg-green-100 border-green-500 ring-2 ring-green-300' : 'bg-white border-gray-300 hover:border-gray-500'}`}
+                    className={`p-4 border rounded-lg text-center transition-all duration-200 flex flex-col items-center justify-center h-28 ${field.value === value ? 'bg-purple-100 border-purple-500 ring-2 ring-purple-300' : 'bg-white border-gray-300 hover:border-gray-500'}`}
                 >
                     {/* You can add icons here */}
                     <span className="font-medium">{label}</span>
@@ -128,8 +128,8 @@ export default function Step2CompanyInfo() {
                 </div>
 
                 {/* Sidebar */}
-                <div className="p-6 bg-green-50 rounded-lg h-fit">
-                    <h3 className="text-lg font-bold text-green-800">Step 2</h3>
+                <div className="p-6 bg-purple-50 rounded-lg h-fit">
+                    <h3 className="text-lg font-bold text-purple-800">Step 2</h3>
                     <h4 className="text-xl font-bold mt-1">Company Details</h4>
                     <p className="mt-2 text-gray-600">Providing accurate information about your business will help speed up the application review process.</p>
                 </div>

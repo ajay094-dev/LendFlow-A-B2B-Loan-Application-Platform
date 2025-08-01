@@ -9,7 +9,7 @@ const Header = () => {
 
     const navLinkClasses = ({ isActive }) =>
         `px-4 py-2 font-semibold transition-colors rounded-md ${
-            isActive ? 'bg-green-600 text-white' : 'text-gray-600 hover:bg-gray-100'
+            isActive ? 'bg-purple-600 text-white' : 'text-gray-600 hover:bg-gray-100'
         }`;
 
     return (
@@ -30,7 +30,7 @@ const Header = () => {
 
             {/* Right Side */}
             <div className="flex-1 flex justify-end items-center space-x-6">
-                <NavLink to="/dashboard" className="text-gray-600 font-semibold hover:text-green-700">
+                <NavLink to="/dashboard" className="text-gray-600 font-semibold hover:text-purple-700">
                     Dashboard
                 </NavLink>
 
@@ -38,7 +38,7 @@ const Header = () => {
                 <div className="relative">
                     <button
                         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                        className="text-gray-600 font-semibold hover:text-green-700"
+                        className="text-gray-600 font-semibold hover:text-purple-700"
                     >
                         My Account
                     </button>

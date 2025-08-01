@@ -96,7 +96,7 @@ export default function Step3Financials() {
                                         {fields.length > 1 && <button type="button" onClick={() => remove(index)} className="absolute top-0 right-0 text-red-500 hover:text-red-700">&times;</button>}
                                     </div>
                                 ))}
-                                 <button type="button" onClick={() => append({ lender_name: '', remaining_balance: '' })} className="font-medium text-green-600 hover:text-green-800">
+                                 <button type="button" onClick={() => append({ lender_name: '', remaining_balance: '' })} className="font-medium text-purple-600 hover:text-purple-800">
                                     + Other Debt
                                 </button>
                                 {errors.debt_details && <p className="text-red-500 text-sm mt-1">{errors.debt_details.message}</p>}
@@ -108,8 +108,8 @@ export default function Step3Financials() {
                     </form>
                 </div>
                 {/* Sidebar */}
-                <div className="p-6 bg-green-50 rounded-lg h-fit">
-                    <h3 className="text-lg font-bold text-green-800">Step 3</h3>
+                <div className="p-6 bg-purple-50 rounded-lg h-fit">
+                    <h3 className="text-lg font-bold text-purple-800">Step 3</h3>
                     <h4 className="text-xl font-bold mt-1">Company Financials</h4>
                     <p className="mt-2 text-gray-600">Your company's financial details are one factor that will determine how much financing your business can qualify to receive.</p>
                 </div>

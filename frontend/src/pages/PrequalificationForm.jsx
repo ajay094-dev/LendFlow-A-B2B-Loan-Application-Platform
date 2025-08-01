@@ -6,6 +6,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation } from 'react-query';
 import axios from 'axios';
 import ReactGA from 'react-ga4';
+import { motion, AnimatePresence } from 'framer-motion';
 
 
 const schema = yup.object({
@@ -21,7 +22,7 @@ const schema = yup.object({
     phone_number: yup.string().required('Phone number is required'),
 });
 
-export default function PrequalificationPage() {
+export const PrequalificationForm = ({ onSwitchToLogin }) => {
     const [step, setStep] = useState(1);
     const navigate = useNavigate();
 
@@ -65,56 +66,101 @@ export default function PrequalificationPage() {
         submitPrequal(data);
     };
 
-    return (
-        <div className="flex items-center justify-center min-h-screen bg-gray-100">
-            <div className="w-full max-w-2xl p-8 space-y-6 bg-white rounded-lg shadow-md">
-                <h2 className="text-3xl font-bold text-center">Create your account and see if you prequalify</h2>
-                <p className="text-center text-gray-600">Apply Online in Minutes</p>
+    const formVariants = {
+        hidden: { opacity: 0, x: -50 },
+        visible: { opacity: 1, x: 0 },
+        exit: { opacity: 0, x: 50 },
+    };
 
-                <form onSubmit={handleSubmit(onSubmit)}>
+    return (
+        <div className="w-full p-8 space-y-6 bg-slate-300 rounded-lg shadow-2xl">
+            
+
+                <div className="relative h-[550px] overflow-hidden">
+                <AnimatePresence mode="wait">
+                    <motion.form
+                        key={step} // This key tells Framer Motion to animate when the step changes
+                        variants={formVariants}
+                        initial="hidden"
+                        animate="visible"
+                        exit="exit"
+                        transition={{ duration: 0.3 }}
+                        onSubmit={handleSubmit(onSubmit)}
+                        className="absolute w-full"
+                    >
                     {step === 1 && (
                         <div className="space-y-4">
+                            <h2 className="text-3xl font-bold text-center text-purple-800">Get Started with a Quick Eligibility Check</h2>
+                            <p className="text-lg text-center text-purple-600">Apply Online in Minutes</p>
                             {/* Step 1 Fields */}
-                            <SelectField label="How much does your business need?" name="loan_amount" register={register} error={errors.loan_amount} options={[
+                            <SelectField label="How much does your business need?" name="loan_amount" register={register} error={errors.loan_amount} placeholder="Amount" options={[
                                 { value: 10000, label: "Under $10,000" },
                                 { value: 20000, label: "$10,000 - $20,000" },
                                 { value: 50000, label: "$20,000 - $50,000" },
+                                { value: 100000, label: "$50,000 - $100,000" },
+                                { value: 250000, label: "$100,000 - $250,000" },
+                                { value: 500000, label: "$250,000 - $500,000" },
                                 // ... add other options
                             ]} />
-                            <SelectField label="What do you need funds for?" name="loan_purpose" register={register} error={errors.loan_purpose} options={[
+                            <SelectField label="What do you need funds for?" name="loan_purpose" placeholder="Purpose" register={register} error={errors.loan_purpose} options={[
                                 { value: "Buy Equipment", label: "Buy Equipment" },
                                 { value: "Working Capital", label: "Working Capital" },
+                                { value: "Buy Inventory", label: "Buy Inventory" },
+                                { value: "Cover Payroll", label: "Cover Payroll" },
+                                { value: "Other", label: "Other" },
                                 // ... add other options
                             ]} />
-                             <SelectField label="About how long do you need funds?" name="loan_term_months" register={register} error={errors.loan_term_months} options={[
+                             <SelectField label="About how long do you need funds?" name="loan_term_months" placeholder="Term" register={register} error={errors.loan_term_months} options={[
                                 { value: 3, label: "3 months" },
                                 { value: 6, label: "6 months" },
+                                { value: 12, label: "12 months" },
+                                { value: 24, label: "24 months" },
+                                { value: 36, label: "More than 24 months" },
                                 // ... add other options
                             ]} />
                             
-                            <button type="button" onClick={handleNextStep} className="w-full px-4 py-2 mt-4 font-bold text-white bg-blue-600 rounded hover:bg-blue-700">
+                            <button type="button" onClick={handleNextStep} className="w-full px-4 py-4 mt-4 font-bold text-white bg-purple-600 rounded hover:bg-purple-700">
                                 Next Step...
                             </button>
+                            <p className="text-center text-sm text-gray-700 mt-4">
+                                    Already have an account?{' '}
+                                    {/* 2. Change Link to a button that calls the prop */}
+                                    <button type="button" onClick={onSwitchToLogin} className="font-semibold text-purple-800 hover:underline">
+                                        Log In
+                                    </button>
+                                </p>
                         </div>
                     )}
 
                     {step === 2 && (
                          <div className="space-y-4">
+                            <p className="text-lg text-center text-purple-800">This won’t affect your credit score</p>
                             {/* Step 2 Fields */}
-                            <SelectField label="What is your Credit Score?" name="credit_score_range" register={register} error={errors.credit_score_range} options={[
+                            <SelectField label="What is your Credit Score?" name="credit_score_range" placeholder="Credit Score" register={register} error={errors.credit_score_range} options={[
                                 { value: "Above 750", label: "Above 750" },
                                 { value: "720-750", label: "720-750" },
+                                { value: "680-720", label: "680-720" },
+                                { value: "640-680", label: "640-680" },
+                                { value: "Below 640", label: "Below 640" },
                                 
                                 // ... add other options
                             ]} />
-                            <SelectField label="How much business are you doing?" name="annual_revenue" register={register} error={errors.annual_revenue} options={[
+                            <SelectField label="How much business are you doing?" name="annual_revenue" placeholder="Annual Revenue" register={register} error={errors.annual_revenue} options={[
                                 { value: 100000, label: "Under $100,000" },
                                 { value: 250000, label: "$100,000 - $250,000" },
+                                { value: 500000, label: "$250,000 - $500,000" },
+                                { value: 1000000, label: "$500,000 - $1,000,000" },
+                                { value: 2500000, label: "$1,000,000 - $2,500,000" },
+                                { value: 5000000, label: "Over $2,500,000" },
                                 // ... add other options
                             ]} />
-                             <SelectField label="How long have you been in business?" name="years_in_business" register={register} error={errors.years_in_business} options={[
+                             <SelectField label="How long have you been in business?" name="years_in_business" placeholder="Years in Business" register={register} error={errors.years_in_business} options={[
                                 { value: 1, label: "Less than 1 year" },
                                 { value: 2, label: "1-2 years" },
+                                { value: 3, label: "2-3 years" },
+                                { value: 5, label: "3-5 years" },
+                                { value: 10, label: "5-10 years" },
+                                { value: 20, label: "Over 10 years" },
                                 // ... add other options
                             ]} />
                             
@@ -131,20 +177,22 @@ export default function PrequalificationPage() {
                                 <button type="button" onClick={() => setStep(1)} className="px-4 py-2 font-bold text-gray-700 bg-gray-200 rounded hover:bg-gray-300">
                                     Back
                                 </button>
-                                <button type="submit" disabled={isLoading} className="px-4 py-2 font-bold text-white bg-green-600 rounded hover:bg-green-700 disabled:bg-gray-400">
+                                <button type="submit" disabled={isLoading} className="px-4 py-2 font-bold text-white bg-purple-600 rounded hover:bg-purple-700 disabled:bg-gray-400">
                                     {isLoading ? 'Checking...' : 'See if I Prequalify'}
                                 </button>
                             </div>
                         </div>
                     )}
-                </form>
+               </motion.form>
+                </AnimatePresence>
             </div>
+            
         </div>
     );
-}
+};
 
 // Helper components to keep the main form clean
-const InputField = ({ label, name, type = "text", register, error }) => (
+export const InputField = ({ label, name, type = "text", register, error }) => (
     <div>
         <label className="block font-medium">{label}</label>
         <input type={type} {...register(name)} className="w-full px-3 py-2 border rounded" />
@@ -152,13 +200,15 @@ const InputField = ({ label, name, type = "text", register, error }) => (
     </div>
 );
 
-const SelectField = ({ label, name, register, error, options }) => (
+const SelectField = ({ label, name, register, error, placeholder, options }) => (
     <div>
         <label className="block font-medium">{label}</label>
         <select {...register(name)} className="w-full px-3 py-2 border rounded">
-            <option value="">Select...</option>
+            <option value="">{placeholder}</option>
             {options.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
         </select>
         {error && <p className="text-red-500 text-sm">{error.message}</p>}
     </div>
 );
+
+export default PrequalificationForm;

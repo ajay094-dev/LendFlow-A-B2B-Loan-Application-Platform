@@ -43,7 +43,7 @@ const FundingPurposeBox = ({ name, value, control, label }) => {
                     <button
                         type="button"
                         onClick={toggleSelection}
-                        className={`p-4 border rounded-lg text-center transition-all duration-200 ${isSelected ? 'bg-green-100 border-green-500 ring-2 ring-green-300' : 'bg-white border-gray-300 hover:border-gray-500'}`}
+                        className={`p-4 border rounded-lg text-center transition-all duration-200 ${isSelected ? 'bg-purple-100 border-purple-500 ring-2 ring-purple-300' : 'bg-white border-gray-300 hover:border-gray-500'}`}
                     >
                         {/* You can add icons here */}
                         <span className="font-medium">{label}</span>
@@ -126,8 +126,8 @@ export default function Step1BusinessDetails() {
                 </div>
 
                 {/* Sidebar */}
-                <div className="p-6 bg-green-50 rounded-lg">
-                    <h3 className="text-lg font-bold text-green-800">Step 1</h3>
+                <div className="p-6 bg-purple-50 rounded-lg">
+                    <h3 className="text-lg font-bold text-purple-800">Step 1</h3>
                     <h4 className="text-xl font-bold mt-1">Let's Get Started!</h4>
                     <p className="mt-2 text-gray-600">We need to collect some information about your business to determine financing options for you.</p>
                     <hr className="my-6" />
