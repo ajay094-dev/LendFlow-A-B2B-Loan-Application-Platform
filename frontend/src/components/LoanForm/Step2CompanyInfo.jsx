@@ -123,7 +123,7 @@ export default function Step2CompanyInfo() {
                         </div>
                         
                        
-                        <StepNavigation backPath="/loan/step-1'" nextDisabled={!isValid} />
+                        <StepNavigation backPath="/loan/step-1" nextDisabled={!isValid} />
                     </form>
                 </div>
 
