@@ -1,8 +1,9 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import { useQuery } from 'react-query';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
-import { useAuth } from '../context/AuthContext'; // To get the user's name
+import { useAuth } from '../context/AuthContext'; 
+import ReactGA from 'react-ga4';
 
 // Component for when the user has submitted applications 
 const ApplicationList = () => {
@@ -10,6 +11,17 @@ const ApplicationList = () => {
         const { data } = await axios.get('/api/applications/');
         return data;
     });
+
+    useEffect(() => {
+        if (applications) {
+            ReactGA.event({
+                category: 'User Engagement',
+                action: 'view_dashboard',
+                label: applications.status,
+            });
+        }
+    }, [applications]); // This runs when the applications data is loaded
+
 
     if (isLoading) return <div>Loading applications...</div>;
     if (isError) return <div>An error occurred fetching your applications.</div>;

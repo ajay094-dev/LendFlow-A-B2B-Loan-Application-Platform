@@ -1,4 +1,4 @@
-import React from 'react';
+import React ,{useEffect, useRef} from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
@@ -8,7 +8,8 @@ import { useAutosave } from '../../hooks/useAutosave';
 import SavingToast from '../SavingToast';
 import ProgressStepper from './ProgressStepper';
 import StepNavigation from './StepNavigation';
-
+import ReactGA from 'react-ga4';
+import useTimeOnPageTracker from '../../hooks/useTimeOnPageTracker';
 // Validation schema for the new Step 1 fields
 const schema = yup.object({
     funding_purpose: yup.array().of(yup.string()).min(1, 'Please select at least one purpose').required(),
@@ -57,6 +58,10 @@ const FundingPurposeBox = ({ name, value, control, label }) => {
 export default function Step1BusinessDetails() {
     const navigate = useNavigate();
     const { applicationData, saveStatus } = useLoanForm();
+    const gaBeginEventSent = useRef(false);
+
+    const fundingInfoData = applicationData.funding_info;
+    console.log("Funding Info Data:", fundingInfoData);
 
     const {
         register,
@@ -66,13 +71,32 @@ export default function Step1BusinessDetails() {
         formState: { errors, isValid },
     } = useForm({
         resolver: yupResolver(schema),
-        defaultValues: applicationData.funding_info || {},
+        defaultValues: fundingInfoData || {},
         mode: 'onChange',
     });
 
-    useAutosave(watch, 'funding_info');
+    useTimeOnPageTracker('Step 1 - Funding Info');
+
+    const { flush } =useAutosave(watch, 'funding_info');
+
+    useEffect(() => {
+        // Only fire the event if it hasn't been sent yet and the data is still fresh
+        if (!gaBeginEventSent.current && !applicationData.funding_info?.business_name) {
+            ReactGA.event({
+                category: 'Main Application Funnel',
+                action: 'begin_application',
+            });
+            gaBeginEventSent.current = true; 
+        }
+    }, [applicationData.funding_info?.business_name]); 
 
     const onSubmit = () => {
+        ReactGA.event({
+            category: 'Main Application Funnel',
+            action: 'complete_application_step',
+            label: 'Step 1 - Funding Info', 
+        });
+        flush(); // Ensure autosave is triggered before navigation
         navigate('/loan/step-2');
     };
 

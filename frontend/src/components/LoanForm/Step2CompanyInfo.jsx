@@ -8,6 +8,8 @@ import { useAutosave } from '../../hooks/useAutosave';
 import SavingToast from '../SavingToast';
 import ProgressStepper from './ProgressStepper';
 import StepNavigation from './StepNavigation';
+import ReactGA from 'react-ga4';
+import useTimeOnPageTracker from '../../hooks/useTimeOnPageTracker';
 
 // Validation schema for the new Step 2 fields
 const schema = yup.object({
@@ -52,6 +54,8 @@ const StructureBox = ({ control, name, value, label }) => {
 export default function Step2CompanyInfo() {
     const navigate = useNavigate();
     const { applicationData, saveStatus } = useLoanForm();
+    const companyInfoData = applicationData.company_info;
+    console.log("Company Info Data:", companyInfoData);
 
     const {
         register,
@@ -61,17 +65,24 @@ export default function Step2CompanyInfo() {
         formState: { errors, isValid },
     } = useForm({
         resolver: yupResolver(schema),
-        defaultValues: applicationData.company_info || {},
+        defaultValues: companyInfoData || {},
         mode: 'onChange',
     });
+    useTimeOnPageTracker('Step 2 - Company Info');
 
-    useAutosave(watch, 'company_info');
+    const { flush } =useAutosave(watch, 'company_info');
 
     const taxIdNotAvailable = watch('taxIdNotAvailable');
     const taxIdType = watch("tax_id_type");
 
     const onSubmit = () => {
+        ReactGA.event({
+            category: 'Main Application Funnel',
+            action: 'complete_application_step',
+            label: 'Step 2 - Company Info', // A descriptive label for the step
+        });
         // Navigate to the next step (which would be Ownership Info)
+        flush(); // Ensure autosave is triggered before navigation
         navigate('/loan/step-3');
     };
 

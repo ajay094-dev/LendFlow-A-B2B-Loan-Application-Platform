@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect} from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
@@ -9,6 +9,8 @@ import SavingToast from '../SavingToast';
 import ProgressStepper from './ProgressStepper';
 import { Controller } from 'react-hook-form';
 import StepNavigation from './StepNavigation';
+import ReactGA from 'react-ga4';
+import useTimeOnPageTracker from '../../hooks/useTimeOnPageTracker';
 
 // Validation schema for the new Step 3 fields
 const schema = yup.object({
@@ -36,11 +38,12 @@ export default function Step3Financials() {
         register,
         handleSubmit,
         watch,
+        reset,
         control,
         formState: { errors, isValid },
     } = useForm({
         resolver: yupResolver(schema),
-        defaultValues: applicationData.financials || {},
+        defaultValues: applicationData.financial_info || {},
         mode: 'onChange',
     });
     
@@ -49,12 +52,31 @@ export default function Step3Financials() {
         control,
         name: "debt_details"
     });
+    useTimeOnPageTracker('Step 3 - Financial Info');
 
-    useAutosave(watch, 'financial_info');
+    useEffect(() => {
+        // Reset form values when applicationData changes
+        if (applicationData.financial_info) {
+            reset(applicationData.financial_info);
+        }
+        if (applicationData.financial_info?.debt_details) {
+            applicationData.financial_info.debt_details.forEach(detail => {
+                append(detail);
+            });
+        }
+    }, [applicationData.financial_info, reset, append]);
+
+    const { flush } = useAutosave(watch, 'financial_info');
 
     const hasOutstandingDebt = watch('has_outstanding_debt');
 
     const onSubmit = () => {
+        ReactGA.event({
+            category: 'Main Application Funnel',
+            action: 'complete_application_step',
+            label: 'Step 3 - Financial Info', // A descriptive label for the step
+        });
+        flush(); // Ensure autosave is triggered before navigation
         navigate('/loan/step-4'); // Navigate to the next step
     };
 

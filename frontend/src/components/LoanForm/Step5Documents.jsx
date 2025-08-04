@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form'; 
 import { useLoanForm } from '../../context/LoanFormContext';
@@ -7,6 +7,8 @@ import ProgressStepper from './ProgressStepper';
 import SavingToast from '../SavingToast';
 import { useMutation } from 'react-query'; 
 import axios from 'axios'; 
+import ReactGA from 'react-ga4';
+import useTimeOnPageTracker from '../../hooks/useTimeOnPageTracker';
 
 // Component for the file upload UI
 const FileUploader = ({ setValue, fieldName, label, description, fileReference }) => {
@@ -90,12 +92,21 @@ export default function Step5Documents() {
     const { applicationData, saveStatus } = useLoanForm();
 
     // Use react-hook-form to manage this step's state
-    const { watch, setValue } = useForm({
+    const { watch, reset, setValue } = useForm({
         defaultValues: applicationData.document_info || {},
     });
 
+    useTimeOnPageTracker('Step 5 - Documents');
+
+    useEffect(() => {
+        // Reset form values when applicationData changes
+        if (applicationData.document_info) {
+            reset(applicationData.document_info);
+        }
+    }, [applicationData.document_info, reset]);
+
     // Enable autosave for this step's data
-    useAutosave(watch, 'document_info');
+    const { flush } = useAutosave(watch, 'document_info');
 
     // Watch the values to enable/disable the final button
     const formValues = watch();
@@ -104,7 +115,12 @@ export default function Step5Documents() {
         () => axios.post('/api/application/submit/'),
         {
             onSuccess: () => {
-                // Navigate to the success page only after the API call succeeds
+                ReactGA.event({
+                    category: 'Main Application Funnel',
+                    action: 'submit_application',
+                    label: 'Successful Final Submission',
+                    value: applicationData.funding_info?.loan_amount
+                });
                 navigate('/loan/submitted');
             },
             onError: (error) => {
@@ -116,6 +132,12 @@ export default function Step5Documents() {
 
     // This function now triggers the API call
     const handleFinalSubmit = () => {
+        ReactGA.event({
+            category: 'Main Application Funnel',
+            action: 'complete_application_step',
+            label: 'Step 5 - Documents', // A descriptive label for the step
+        });
+        flush(); // Ensure autosave is triggered before final submission
         submitApplication();
     };
 

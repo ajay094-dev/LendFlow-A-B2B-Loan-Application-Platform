@@ -31,12 +31,14 @@ export default function PrequalificationResultPage() {
     useEffect(() => {
         if (result) {
             ReactGA.event({
-                category: "Prequalification Funnel",
-                action: "Result Displayed",
-                label: result.is_eligible ? "Eligible" : "Not Eligible",
+                category: 'Prequalification Funnel',
+                action: 'view_prequal_results',
+                label: result.is_eligible ? 'Eligible' : 'Not Eligible',
+                // You can also send the eligible amount as a value
+                value: result.is_eligible ? parseFloat(result.eligible_amount) : 0
             });
         }
-    }, [result]);
+    }, [result]); 
 
     const { mutate: completeRegistration, isLoading } = useMutation(
         (data) => axios.post('/api/auth/complete-registration/', data),
@@ -44,9 +46,9 @@ export default function PrequalificationResultPage() {
             onSuccess: async () => {
                 // -- GA4 EVENT: Track successful account creation (a key conversion) --
                 ReactGA.event({
-                    category: "Account Creation",
-                    action: "Registration Success",
-                    label: "From Prequalification",
+                    category: "Prequalification Funnel",
+                    action: "generate_lead",
+                    label: "Successful Account Creation",
                 });
                 setTimeout(() => {
                     refetchUser().then(() => {
@@ -55,6 +57,11 @@ export default function PrequalificationResultPage() {
                 }, 500);
             },
             onError: (error) => {
+                ReactGA.event({
+                    category: "Prequalification Funnel",
+                    action: "generate_lead_failed",
+                    label: error.response?.data?.error || "Unknown registration error",
+                });
                 alert(error.response?.data?.error || "An error occurred.");
             },
         }

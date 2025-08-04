@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
@@ -25,6 +25,7 @@ const schema = yup.object({
 export const PrequalificationForm = ({ onSwitchToLogin }) => {
     const [step, setStep] = useState(1);
     const navigate = useNavigate();
+    const gaPrequalStarted = useRef(false);
 
     const { register, handleSubmit, formState: { errors }, trigger } = useForm({
         resolver: yupResolver(schema),
@@ -48,11 +49,11 @@ export const PrequalificationForm = ({ onSwitchToLogin }) => {
         // Validate only the fields from the first step before proceeding
         const isValid = await trigger(['loan_amount', 'loan_purpose', 'loan_term_months']);
         if (isValid) {
-            ReactGA.event({
-                category: "Prequalification Funnel",
-                action: "Complete Step 1",
-                label: "Loan Details",
-            });
+        ReactGA.event({
+            category: "Prequalification Funnel",
+            action: "Complete Step 1",
+            label: "Loan Details",
+        });
             setStep(2);
         }
     };
@@ -66,28 +67,21 @@ export const PrequalificationForm = ({ onSwitchToLogin }) => {
         submitPrequal(data);
     };
 
-    const formVariants = {
-        hidden: { opacity: 0, x: -50 },
-        visible: { opacity: 1, x: 0 },
-        exit: { opacity: 0, x: 50 },
+    const trackBeginPrequalification = () => {
+        if (!gaPrequalStarted.current) {
+            ReactGA.event({
+                category: 'Prequalification Funnel',
+                action: 'begin_prequalification',
+            });
+            gaPrequalStarted.current = true; // Set to true so it doesn't fire again
+        }
     };
 
     return (
-        <div className="w-full p-8 space-y-6 bg-slate-300 rounded-lg shadow-2xl">
-            
-
-                <div className="relative h-[550px] overflow-hidden">
-                <AnimatePresence mode="wait">
-                    <motion.form
-                        key={step} // This key tells Framer Motion to animate when the step changes
-                        variants={formVariants}
-                        initial="hidden"
-                        animate="visible"
-                        exit="exit"
-                        transition={{ duration: 0.3 }}
-                        onSubmit={handleSubmit(onSubmit)}
-                        className="absolute w-full"
-                    >
+        <div onFocus={trackBeginPrequalification} className="w-full p-8 space-y-6 bg-slate-300 rounded-lg shadow-2xl">
+            <AnimatePresence mode="wait">
+                <motion.div key={step} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+                    <form onSubmit={handleSubmit(onSubmit)}>
                     {step === 1 && (
                         <div className="space-y-4">
                             <h2 className="text-3xl font-bold text-center text-purple-800">Get Started with a Quick Eligibility Check</h2>
@@ -183,10 +177,9 @@ export const PrequalificationForm = ({ onSwitchToLogin }) => {
                             </div>
                         </div>
                     )}
-               </motion.form>
-                </AnimatePresence>
-            </div>
-            
+               </form>
+                </motion.div>
+            </AnimatePresence>
         </div>
     );
 };

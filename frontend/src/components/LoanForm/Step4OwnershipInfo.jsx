@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm, useFieldArray} from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
@@ -7,6 +7,8 @@ import { useLoanForm } from '../../context/LoanFormContext';
 import { useAutosave } from '../../hooks/useAutosave';
 import ProgressStepper from './ProgressStepper';
 import StepNavigation from './StepNavigation';
+import ReactGA from 'react-ga4';
+import useTimeOnPageTracker from '../../hooks/useTimeOnPageTracker';
 
 // Expanded validation schema for an individual owner
 const ownerSchema = yup.object({
@@ -105,15 +107,24 @@ export default function Step4OwnershipInfo() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingIndex, setEditingIndex] = useState(null);
 
-    const { control, handleSubmit, watch, formState: { errors, isValid } } = useForm({
+    const { control, handleSubmit, watch, reset, formState: { errors, isValid } } = useForm({
         resolver: yupResolver(step4Schema),
         defaultValues: { owners: applicationData.ownership_info?.owners || [] },
         mode: 'onChange',
     });
 
     const { fields, append, update, remove } = useFieldArray({ control, name: "owners" });
+    
+    useEffect(() => {
+        // Reset form values when applicationData changes
+        if (applicationData.ownership_info) {
+            reset({ owners: applicationData.ownership_info.owners || [] });
+        }
+    }, [applicationData.ownership_info, reset]);    
 
-    useAutosave(watch, 'ownership_info');
+    useTimeOnPageTracker('Step 4 - Ownership Info');
+
+    const { flush } = useAutosave(watch, 'ownership_info');
 
     const openAddModal = () => {
         setEditingIndex(null);
@@ -136,6 +147,12 @@ export default function Step4OwnershipInfo() {
     };
 
     const onSubmit = () => {
+        ReactGA.event({
+            category: 'Main Application Funnel',
+            action: 'complete_application_step',
+            label: 'Step 4 - Ownership Info', // A descriptive label for the step
+        });
+        flush(); // Ensure autosave is triggered before navigation
         navigate('/loan/step-5'); // Or to the final submission/document upload page
     };
 

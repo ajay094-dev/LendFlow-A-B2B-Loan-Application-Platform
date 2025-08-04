@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useAuth } from '../context/AuthContext';
-
+import ReactGA from 'react-ga4';
 // Validation schema for the login form
 const schema = yup.object({
     email: yup.string().email('Must be a valid email').required('Email is required'),
@@ -25,8 +25,14 @@ export default function LoginPage() {
             setApiError(null);
             const user = await login(data.email, data.password); 
 
+            ReactGA.event({
+                category: 'User Engagement',
+                action: 'login',
+                label: user.is_staff ? 'Admin Login' : 'User Login',
+            });
+
             if (user.is_staff) {
-                navigate('/admin/dashboard'); 
+                navigate('/admin/dashboard');
             } else {
                 navigate('/dashboard');
             }

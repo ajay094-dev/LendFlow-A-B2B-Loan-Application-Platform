@@ -1,8 +1,20 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import ReactGA from 'react-ga4';
 
 export default function StepNavigation({ backPath, nextDisabled }) {
     const navigate = useNavigate();
+    const location = useLocation();
+    const handleSaveAndExit = () => {
+        // 4. Fire the GA event
+        ReactGA.event({
+            category: 'Main Application Funnel',
+            action: 'save_and_exit',
+            label: `Exited from: ${location.pathname}`, // Track which step they left from
+        });
+        navigate('/dashboard');
+    };
 
     return (
         <div className="flex justify-between items-center pt-8 mt-8 border-t">
@@ -16,7 +28,7 @@ export default function StepNavigation({ backPath, nextDisabled }) {
             <div className="flex items-center space-x-4">
                 <button
                     type="button"
-                    onClick={() => navigate('/dashboard')}
+                    onClick={handleSaveAndExit}
                     className="font-semibold text-gray-700 hover:text-gray-900"
                 >
                     Save & Exit
