@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useForm, useFieldArray} from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
@@ -107,20 +107,13 @@ export default function Step4OwnershipInfo() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingIndex, setEditingIndex] = useState(null);
 
-    const { control, handleSubmit, watch, reset, formState: { errors, isValid } } = useForm({
+    const { control, handleSubmit, watch, formState: { errors, isValid } } = useForm({
         resolver: yupResolver(step4Schema),
         defaultValues: { owners: applicationData.ownership_info?.owners || [] },
         mode: 'onChange',
     });
 
-    const { fields, append, update, remove } = useFieldArray({ control, name: "owners" });
-    
-    useEffect(() => {
-        // Reset form values when applicationData changes
-        if (applicationData.ownership_info) {
-            reset({ owners: applicationData.ownership_info.owners || [] });
-        }
-    }, [applicationData.ownership_info, reset]);    
+    const { fields, append, update, remove } = useFieldArray({ control, name: "owners" });  
 
     useTimeOnPageTracker('Step 4 - Ownership Info');
 
@@ -159,7 +152,7 @@ export default function Step4OwnershipInfo() {
     const totalOwnership = watch('owners', []).reduce((sum, owner) => sum + (Number(owner.ownershipPercentage) || 0), 0);
 
     return (
-        <div className="max-w-4xl mx-auto mt-8 px-4">
+        <div className="max-w-5xl mx-auto mt-8 px-4">
             <ProgressStepper currentStep={4} />
             {isModalOpen && (
                 <OwnerFormModal

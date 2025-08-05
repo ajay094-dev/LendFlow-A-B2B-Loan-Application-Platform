@@ -42,7 +42,7 @@ class ApplicationDataAPIView(APIView):
         """Create or update the user's loan application draft."""
         application = self.get_application(request.user)
         
-        # If no draft application exists, create a new one.
+        # If no DRAFT application exists, create a new one.
         if not application:
             application = LoanApplication.objects.create(user=request.user)
 
@@ -82,12 +82,17 @@ class ApplicationSubmitAPIView(APIView):
 
     def post(self, request):
         try:
-            application = LoanApplication.objects.get(user=request.user)
+            # Find the most recent DRAFT application for this user
+            application = LoanApplication.objects.filter(
+                user=request.user,
+                status=LoanApplication.ApplicationStatus.DRAFT
+            ).latest('created_at')
+            
             application.status = LoanApplication.ApplicationStatus.SUBMITTED
             application.save()
             return Response({"status": "Application submitted successfully."}, status=status.HTTP_200_OK)
         except LoanApplication.DoesNotExist:
-            return Response({"error": "No application found to submit."}, status=status.HTTP_404_NOT_FOUND)
+            return Response({"error": "No draft application found to submit."}, status=status.HTTP_404_NOT_FOUND)
 
     
     
@@ -212,31 +217,31 @@ class LoanApplicationListView(generics.ListAPIView):
     
 
 class UserApplicationStatusView(APIView):
-    """
-    Checks the user's current status:
-    - Do they have submitted applications?
-    - If not, do they have a successful pre-qualification?
-    """
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        # Check for submitted applications first
-        if LoanApplication.objects.filter(user=request.user).exists():
-            return Response({"status": "HAS_APPLICATIONS"})
+        user_apps = LoanApplication.objects.filter(user=request.user)
 
-        # If no applications, check for the most recent successful pre-qualification
+        # 1. First, check for an active DRAFT.
+        if user_apps.filter(status=LoanApplication.ApplicationStatus.DRAFT).exists():
+            return Response({"status": "HAS_DRAFT_APPLICATION"})
+
+        # 2. If no draft, check for any other (e.g., SUBMITTED) applications.
+        if user_apps.exists():
+            return Response({"status": "HAS_SUBMITTED_APPLICATIONS"})
+
+        # 3. If no applications, check for a successful pre-qualification.
         latest_prequal = Prequalification.objects.filter(
             user=request.user, 
             is_eligible=True
         ).order_by('-created_at').first()
-
         if latest_prequal:
             return Response({
                 "status": "PREQUALIFIED",
                 "prequal_amount": str(latest_prequal.eligible_amount)
             })
 
-        # If neither, they are a new user
+        # 4. If none of the above, they are a new user.
         return Response({"status": "NEW_USER"})
 
 class AdminLoanApplicationDetailView(generics.RetrieveUpdateAPIView): 
@@ -260,3 +265,47 @@ class AdminLoanApplicationListView(generics.ListAPIView):
     def get_queryset(self):
         # Returns all applications, ordered by the most recent
         return LoanApplication.objects.all().order_by("-created_at")
+    
+
+class ApplicationCreateAPIView(APIView):
+    """
+    Creates a new, blank loan application draft for the current user.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        # Check if the user already has an active draft
+        if LoanApplication.objects.filter(user=request.user, status=LoanApplication.ApplicationStatus.DRAFT).exists():
+            return Response(
+                {"error": "You already have an application in progress."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        # Create the new application
+        new_application = LoanApplication.objects.create(user=request.user)
+        serializer = LoanApplicationDetailSerializer(new_application)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+class ApplicationDeleteAPIView(generics.DestroyAPIView):
+    """
+    Deletes a loan application.
+    """
+    permission_classes = [IsAuthenticated]
+    queryset = LoanApplication.objects.all()
+
+    def get_queryset(self):
+        # Ensure users can only delete their own applications
+        return self.queryset.filter(user=self.request.user)
+    
+
+class UserApplicationDetailView(generics.RetrieveAPIView):
+    """
+    Provides all details for a single loan application owned by the current user.
+    """
+    serializer_class = LoanApplicationDetailSerializer # We can reuse the detailed serializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        # This is the key security step: ensure users can only see their own applications.
+        return LoanApplication.objects.filter(user=self.request.user)

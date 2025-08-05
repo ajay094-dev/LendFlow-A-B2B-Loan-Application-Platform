@@ -84,7 +84,7 @@ export const PrequalificationForm = ({ onSwitchToLogin }) => {
                     <form onSubmit={handleSubmit(onSubmit)}>
                     {step === 1 && (
                         <div className="space-y-4">
-                            <h2 className="text-3xl font-bold text-center text-purple-800">Get Started with a Quick Eligibility Check</h2>
+                            <h2 className="text-3xl font-bold text-center text-purple-600">Get Started with a Quick Eligibility Check</h2>
                             <p className="text-lg text-center text-purple-600">Apply Online in Minutes</p>
                             {/* Step 1 Fields */}
                             <SelectField label="How much does your business need?" name="loan_amount" register={register} error={errors.loan_amount} placeholder="Amount" options={[

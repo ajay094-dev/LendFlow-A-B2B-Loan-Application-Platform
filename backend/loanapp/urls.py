@@ -9,7 +9,11 @@ from .views import (
     LoanApplicationListView,
     UserApplicationStatusView,
     AdminLoanApplicationDetailView,
-    AdminLoanApplicationListView)
+    AdminLoanApplicationListView,
+    ApplicationCreateAPIView,
+    ApplicationDeleteAPIView,
+    UserApplicationDetailView,
+    )
 urlpatterns = [
     # Main endpoint for getting and autosaving application data
     path('application/data/', ApplicationDataAPIView.as_view(), name='application_data_api'),
@@ -31,5 +35,12 @@ urlpatterns = [
         'admin/applications/',
         AdminLoanApplicationListView.as_view(),
         name='admin_application_list_api'
+    ),
+    path('application/create/', ApplicationCreateAPIView.as_view(), name='application_create_api'),
+    path('application/<int:pk>/delete/', ApplicationDeleteAPIView.as_view(), name='application_delete_api'),
+    path(
+        'application/<int:pk>/',
+        UserApplicationDetailView.as_view(),
+        name='user_application_detail_api'
     ),
 ]

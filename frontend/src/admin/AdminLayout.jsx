@@ -15,19 +15,18 @@ const AdminHeader = () => {
         <header className="bg-white shadow-md w-full p-4 flex justify-between items-center">
             {/* Left Side: Company Logo & Title */}
             <div className="flex items-center space-x-2">
-                <img src="/lendapi_logo.jpeg" alt="LendAPI Logo" className="h-8" />
-                <span className={`text-2xl font-bold transition-colors text-purple-800 hover:text-purple-600`}>
-                    LendAPI
-                </span>
+                 <div className="flex items-center space-x-2">
+                    <img src="/lendapi_logo.jpeg" alt="LendAPI Logo" className="h-8" />
+                    <span className={`text-2xl font-bold transition-colors`}>LendAPI</span>
+                </div>
                  <span className="text-lg font-semibold text-gray-500">Admin Portal</span>
                 </div>
 
-            {/* Middle: Applications Link */}
-            <nav className="flex-1 flex justify-center">
-                <NavLink to="/admin/dashboard" className={navLinkClasses}>
-                    Applications
-                </NavLink>
-            </nav>
+            <div className="absolute left-1/2 transform -translate-x-1/2">
+                            <NavLink to="/admin/dashboard" className={navLinkClasses}>
+                            Applications
+                            </NavLink>
+                        </div>
 
             {/* Right Side: Dashboard & My Account */}
             <div className="flex-1 flex justify-end items-center space-x-6">

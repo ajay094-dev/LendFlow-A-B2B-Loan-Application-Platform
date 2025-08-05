@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form'; 
 import { useLoanForm } from '../../context/LoanFormContext';
@@ -92,18 +92,11 @@ export default function Step5Documents() {
     const { applicationData, saveStatus } = useLoanForm();
 
     // Use react-hook-form to manage this step's state
-    const { watch, reset, setValue } = useForm({
+    const { watch, setValue } = useForm({
         defaultValues: applicationData.document_info || {},
     });
 
     useTimeOnPageTracker('Step 5 - Documents');
-
-    useEffect(() => {
-        // Reset form values when applicationData changes
-        if (applicationData.document_info) {
-            reset(applicationData.document_info);
-        }
-    }, [applicationData.document_info, reset]);
 
     // Enable autosave for this step's data
     const { flush } = useAutosave(watch, 'document_info');
@@ -144,7 +137,7 @@ export default function Step5Documents() {
     const canFinish = formValues.bank_statements_b64 || formValues.bank_connection_ref;
 
     return (
-        <div className="max-w-4xl mx-auto mt-8 px-4">
+        <div className="max-w-5xl mx-auto mt-8 px-4">
             <ProgressStepper currentStep={5} />
             <h2 className="text-2xl font-bold mb-4">Provide Your Financial History</h2>
             <p className="text-gray-600 mb-6">You can connect your bank for instant verification or upload your statements manually.</p>

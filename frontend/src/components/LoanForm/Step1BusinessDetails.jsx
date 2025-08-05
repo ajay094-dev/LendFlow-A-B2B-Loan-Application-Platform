@@ -67,7 +67,7 @@ export default function Step1BusinessDetails() {
         register,
         handleSubmit,
         watch,
-        control, // <-- Get control for Controller
+        control, 
         formState: { errors, isValid },
     } = useForm({
         resolver: yupResolver(schema),
@@ -80,7 +80,6 @@ export default function Step1BusinessDetails() {
     const { flush } =useAutosave(watch, 'funding_info');
 
     useEffect(() => {
-        // Only fire the event if it hasn't been sent yet and the data is still fresh
         if (!gaBeginEventSent.current && !applicationData.funding_info?.business_name) {
             ReactGA.event({
                 category: 'Main Application Funnel',
@@ -96,15 +95,15 @@ export default function Step1BusinessDetails() {
             action: 'complete_application_step',
             label: 'Step 1 - Funding Info', 
         });
-        flush(); // Ensure autosave is triggered before navigation
+        flush(); 
         navigate('/loan/step-2');
     };
 
     return (
-        <div className="max-w-4xl mx-auto mt-8 px-4">
+        <div className="max-w-5xl mx-auto mt-8 px-4">
             <ProgressStepper currentStep={1} />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {/* Main Form Content */}
+               
                 <div className="md:col-span-2">
                     <h2 className="text-2xl font-bold mb-2">Funding Information</h2>
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">

@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react';
+import React from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
@@ -38,7 +38,6 @@ export default function Step3Financials() {
         register,
         handleSubmit,
         watch,
-        reset,
         control,
         formState: { errors, isValid },
     } = useForm({
@@ -53,19 +52,6 @@ export default function Step3Financials() {
         name: "debt_details"
     });
     useTimeOnPageTracker('Step 3 - Financial Info');
-
-    useEffect(() => {
-        // Reset form values when applicationData changes
-        if (applicationData.financial_info) {
-            reset(applicationData.financial_info);
-        }
-        if (applicationData.financial_info?.debt_details) {
-            applicationData.financial_info.debt_details.forEach(detail => {
-                append(detail);
-            });
-        }
-    }, [applicationData.financial_info, reset, append]);
-
     const { flush } = useAutosave(watch, 'financial_info');
 
     const hasOutstandingDebt = watch('has_outstanding_debt');
@@ -81,7 +67,7 @@ export default function Step3Financials() {
     };
 
     return (
-        <div className="max-w-4xl mx-auto mt-8 px-4">
+        <div className="max-w-5xl mx-auto mt-8 px-4">
             <ProgressStepper currentStep={3} />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 {/* Main Form Content */}

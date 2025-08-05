@@ -15,18 +15,18 @@ const Header = () => {
     return (
         <header className="bg-white shadow-md w-full p-4 flex justify-between items-center">
             {/* Left Corner */}
-            <div className="flex-1">
-                <span className="text-xl font-bold text-gray-800">
-                    <img src='/LendAPI_logo.png' alt="LendAPI Logo" className="h-8" />
-                </span>
-            </div>
+            <div className="flex items-center space-x-2">
+                    <img src="/lendapi_logo.jpeg" alt="LendAPI Logo" className="h-8" />
+                    <span className={`text-2xl font-bold transition-colors`}>LendAPI</span>
+                </div>
 
             {/* Middle */}
-            <nav className="flex-1 flex justify-center">
+            <div className="absolute left-1/2 transform -translate-x-1/2">
                 <NavLink to="/loan/step-1" className={navLinkClasses}>
-                    Application
+                Application
                 </NavLink>
-            </nav>
+            </div>
+
 
             {/* Right Side */}
             <div className="flex-1 flex justify-end items-center space-x-6">

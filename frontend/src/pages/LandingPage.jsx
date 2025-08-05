@@ -1,51 +1,20 @@
-import React from 'react';
-import { motion , AnimatePresence } from 'framer-motion';
-import { PrequalificationForm } from './PrequalificationForm';
-import { useEffect, useState } from 'react';
-import { Section, BenefitCard, LearnSection, HelpSection, Footer } from './LandingPageComponents';
+import React, { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import { InputField } from './PrequalificationForm';
 import ReactGA from 'react-ga4';
+import { PrequalificationForm , InputField} from './PrequalificationForm';
+import { Section, TopNav,FundingSolutionCard,AccordionItem,LoanCalculator,TestimonialCarousel,Footer,ScrollDownArrow,ScrollingLogos } from './LandingPageComponents';
 
-const TopNav = ({ onLoginClick }) => {
-    const [isScrolled, setIsScrolled] = useState(false);
 
-    useEffect(() => {
-        const handleScroll = () => setIsScrolled(window.scrollY > 10);
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
+const DYNAMIC_HEADLINES = ["Growth", "Inventory", "Expansion", "Payroll"];
 
-    return (
-        <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-white/80 backdrop-blur-md shadow-md py-4' : 'bg-transparent py-6'}`}>
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
-                <div className="flex items-center space-x-2">
-                    <img src="/lendapi_logo.jpeg" alt="LendAPI Logo" className="h-8" />
-                    <span className={`text-2xl font-bold transition-colors ${isScrolled ? 'text-neutral-dark' : 'text-white'}`}>LendAPI</span>
-                </div>
-                <div className="hidden md:flex space-x-8">
-                    <a href="#learn" className={`font-semibold transition-colors ${isScrolled ? 'text-neutral-medium hover:text-brand-blue' : 'text-gray-200 hover:text-white'}`}>Learn</a>
-                    <a href="#help" className={`font-semibold transition-colors ${isScrolled ? 'text-neutral-medium hover:text-brand-blue' : 'text-gray-200 hover:text-white'}`}>Help</a>
-                    <a href="#contact" className={`font-semibold transition-colors ${isScrolled ? 'text-neutral-medium hover:text-brand-blue' : 'text-gray-200 hover:text-white'}`}>Contact</a>
-                </div>
-                <motion.button 
-                    type="button" 
-                    onClick={onLoginClick} 
-                    className={`px-5 py-2 border-2 rounded-md font-bold transition-all ${isScrolled ? 'border-brand-blue text-brand-blue hover:bg-brand-blue hover:text-white' : 'border-white text-white hover:bg-white hover:text-neutral-dark'}`}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                >
-                    Login
-                </motion.button>
-            </div>
-        </nav>
-    );
-};
 
+
+// --- AUTHENTICATION & FORMS ---
 const loginSchema = yup.object({
     email: yup.string().email('Must be a valid email').required('Email is required'),
     password: yup.string().required('Password is required'),
@@ -63,25 +32,16 @@ const LoginForm = ({ onSwitchToPrequal }) => {
         try {
             setApiError(null);
             const user = await login(data.email, data.password);
-            ReactGA.event({
-                category: 'User Engagement',
-                action: 'login',
-                label: user.is_staff ? 'Admin Login' : 'User Login',
-            });
-
-            if (user.is_staff) {
-                navigate('/admin/dashboard');
-            } else {
-                navigate('/dashboard');
-            }
+            ReactGA.event({ category: 'User Engagement', action: 'login', label: user.is_staff ? 'Admin Login' : 'User Login' });
+            navigate(user.is_staff ? '/admin/dashboard' : '/dashboard');
         } catch (error) {
             setApiError('Invalid email or password. Please try again.');
         }
     };
 
     return (
-        <div className="w-full p-8 space-y-4 bg-white/20 backdrop-blur-xl rounded-2xl shadow-2xl">
-            <h2 className="text-2xl font-bold text-center text-white">Welcome Back</h2>
+        <div className="w-full p-8 space-y-4 bg-slate-300 backdrop-blur-xl rounded-2xl shadow-2xl">
+            <h2 className="text-2xl font-bold text-center text-purple-600">Welcome Back</h2>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                 {apiError && <p className="p-3 text-sm text-red-700 bg-red-100 rounded-md">{apiError}</p>}
                 <InputField label="Email" name="email" type="email" register={register} error={errors.email} />
@@ -90,9 +50,9 @@ const LoginForm = ({ onSwitchToPrequal }) => {
                     {isSubmitting ? 'Logging in...' : 'Log In'}
                 </motion.button>
             </form>
-            <p className="text-center text-sm text-gray-200 mt-4">
+            <p className="text-center text-sm text-gray-700 mt-4">
                 Need to prequalify?{' '}
-                <button type="button" onClick={onSwitchToPrequal} className="font-semibold text-purple-300 hover:underline">
+                <button type="button" onClick={onSwitchToPrequal} className="font-semibold text-purple-700 hover:underline">
                     Check Eligibility
                 </button>
             </p>
@@ -100,99 +60,199 @@ const LoginForm = ({ onSwitchToPrequal }) => {
     );
 };
 
-export default function LandingPage() {
-    const [view, setView] = useState('prequal');
 
+
+const ApplicationFormArea = ({ view, setView ,shake}) => {
     const formVariants = {
         hidden: { opacity: 0, x: -30, transition: { duration: 0.4, ease: 'easeInOut' } },
         visible: { opacity: 1, x: 0, transition: { duration: 0.4, ease: 'easeInOut' } },
         exit: { opacity: 0, x: 30, transition: { duration: 0.4, ease: 'easeInOut' } },
     };
+
+
+    return (
+        <AnimatePresence mode="wait">
+            {view === 'prequal' ? (
+                <motion.div
+          key="prequal"
+          variants={formVariants}
+          initial="hidden"
+          animate={
+            shake
+              ? { x: [0, -10, 10, -10, 10, 0], transition: { duration: 0.2 } }
+              : 'visible'
+          }
+          exit="exit"
+        >
+            <PrequalificationForm onSwitchToLogin={() => setView('login')} />
+                </motion.div>
+            ) : (
+                <motion.div key="login" variants={formVariants} initial="hidden" animate="visible" exit="exit">
+                    <LoginForm onSwitchToPrequal={() => setView('prequal')} />
+                </motion.div>
+            )}
+        </AnimatePresence>
+    );
+};
+
+
+
+
+// --- MAIN LANDING PAGE ---
+export default function LandingPage() {
+    const [view, setView] = useState('prequal');
+    const [dynamicHeadline, setDynamicHeadline] = useState(DYNAMIC_HEADLINES[0]);
+    const [showScrollArrow, setShowScrollArrow] = useState(true);
+    const [shakeForm, setShakeForm] = useState(false);
+    
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setDynamicHeadline(prev => DYNAMIC_HEADLINES[(DYNAMIC_HEADLINES.indexOf(prev) + 1) % DYNAMIC_HEADLINES.length]);
+        }, 3000);
+        return () => clearInterval(interval);
+    }, []);
+
+    useEffect(() => {
+        const handleScroll = () => {
+            // Hide arrow if user has scrolled more than 50px
+            if (window.scrollY > 50) {
+                showScrollArrow && setShowScrollArrow(false);
+            } else {
+                !showScrollArrow && setShowScrollArrow(true);
+            }
+        };
+
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, [showScrollArrow]);
     
     return (
-        <div>
-            <TopNav onLoginClick={() => setView('login')} />
-
-            {/* Fixed background remains */}
-            <div className="h-screen w-screen fixed top-0 left-0 -z-10 bg-cover bg-center" style={{ backgroundImage: "url('/bgLendAPI.jpeg')" }}>
-                <div className="absolute inset-0 bg-black opacity-40"></div>
+        <div className="bg-neutral-dark">
+            <TopNav onShowLogin={() => setView('login')} />
+            
+            <div className="h-screen w-screen fixed top-0 left-0 -z-10 bg-cover bg-center" style={{ backgroundImage: "url('/ldbg3.png')" }}>
+                <div className="absolute inset-0 bg-black opacity-50"></div>
                 <div className="absolute inset-0 backdrop-blur-sm"></div>
             </div>
 
             <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-x-16 px-4 sm:px-6 lg:px-8">
                 
+                {/* --- LEFT & MAIN CONTENT COLUMN --- */}
                 <div className="lg:col-span-3 lg:py-8">
-                    {/* Hero Text Content */}
-                    <div className="min-h-screen flex flex-col justify-center text-left">
-                        <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.0 }} className="text-5xl md:text-7xl font-bold text-white leading-tight">
-                            Business to Business Financing
+
+                    {/* --- DYNAMIC HERO SECTION --- */}
+                    <div className="min-h-screen flex flex-col justify-center text-left relative">
+                        <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="text-5xl md:text-7xl font-bold text-white leading-tight">
+                            Financing for Business
+                            <AnimatePresence mode="wait">
+                                <motion.span key={dynamicHeadline} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.5, ease: 'easeInOut' }} className="bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent block">
+                                    {dynamicHeadline}
+                                </motion.span>
+                            </AnimatePresence>
                         </motion.h1>
-                        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }} className="mt-6 text-lg text-gray-200 max-w-lg">
+                        <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2 }} className="mt-6 text-lg text-gray-200 max-w-lg">
                             Your trusted partner in securing the capital your business needs to thrive. Apply in minutes for a fast, flexible funding solution.
                         </motion.p>
+                        <motion.button
+                        onClick={() => {
+                            setView('prequal');       
+                            setShakeForm(true);       
+                            setTimeout(() => setShakeForm(false), 600); 
+                            document.getElementById('qualify-form')?.scrollIntoView({ behavior: 'smooth' });
+                        }}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.8, delay: 0.4 }}
+                        className="mt-8 inline-block w-fit px-8 py-4 text-lg font-bold text-white bg-purple-600 rounded-lg hover:bg-purple-700 transition-colors shadow-lg"
+                        >
+                        Get Prequalified Now
+                        </motion.button>
+
+                        {/* --- NEW: Conditionally render the scroll arrow with AnimatePresence --- */}
+                        <AnimatePresence>
+                           {showScrollArrow && <ScrollDownArrow targetId="solutions" />}
+                        </AnimatePresence>
                     </div>
 
-                    <Section className="bg-neutral-light">
-                        <h2 className="text-3xl font-bold text-center text-purple-400">The Funding You Need, The Speed You Want</h2>
-                        <div className="grid md:grid-cols-3 gap-8 mt-12">
-                            <BenefitCard title="Loans up to $5M" description="Flexible funding options to meet your specific business needs." />
-                            <BenefitCard title="Fast Approvals" description="Get capital often within 24 hours." />
-                            <BenefitCard title="Expert Support" description="Dedicated AI loan assistant support." />
+
+                    {/* --- FUNDING SOLUTIONS SECTION --- */}
+                    <div id="solutions"><Section>
+                        <h2 className="text-3xl font-bold text-center text-white mb-12">
+                            <span className="bg-gradient-to-r text-white bg-clip-text text-transparent">Flexible Funding Tailored to You</span>
+                        </h2>
+                        <div className="grid md:grid-cols-3 gap-8">
+                             <FundingSolutionCard icon={<svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v.01" /></svg>} title="Term Loans" description="Predictable, fixed payments for large one-time investments like expansion or equipment purchases." />
+                            <FundingSolutionCard icon={<svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h5V4H4zm0 0l6 6m6-6v5h5V4h-5zm0 0l-6 6M4 15v5h5v-5H4zm0 0l6-6m6 6v5h5v-5h-5zm0 0l-6-6" /></svg>} title="Line of Credit" description="Revolving access to cash for managing cash flow, inventory, or unexpected opportunities. Draw what you need." />
+                            <FundingSolutionCard icon={<svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>} title="Invoice Factoring" description="Turn your unpaid invoices into immediate working capital to cover expenses and fuel growth without waiting." />
+                        </div>
+                    </Section></div>
+                    
+                    {/* --- 3-STEP PROCESS --- */}
+                    <Section>
+                        <h2 className="text-3xl font-bold text-center text-white mb-12">A Simple 3-Step Process</h2>
+                        <div className="grid md:grid-cols-3 gap-8 text-center">
+                           <div className="bg-slate-800/50 backdrop-blur-sm p-6 rounded-xl border border-white/10"><div className="w-20 h-20 rounded-full bg-purple-500/20 text-purple-300 flex items-center justify-center text-3xl font-bold mx-auto"><svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg></div><h4 className="mt-4 text-xl font-bold text-white">Prequalify Online</h4><p className="text-md mt-2 text-gray-300">Tell us about your business in minutes.</p></div>
+                           <div className="bg-slate-800/50 backdrop-blur-sm p-6 rounded-xl border border-white/10"><div className="w-20 h-20 rounded-full bg-purple-500/20 text-purple-300 flex items-center justify-center text-3xl font-bold mx-auto"><svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></div><h4 className="mt-4 text-xl font-bold text-white">Complete Application</h4><p className="text-md mt-2 text-gray-300">Provide your detailed financial and company info.</p></div>
+                           <div className="bg-slate-800/50 backdrop-blur-sm p-6 rounded-xl border border-white/10"><div className="w-20 h-20 rounded-full bg-purple-500/20 text-purple-300 flex items-center justify-center text-3xl font-bold mx-auto"><svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg></div><h4 className="mt-4 text-xl font-bold text-white">Receive Funds</h4><p className="text-md mt-2 text-gray-300">Get funded in as fast as 24 hours after approval.</p></div>
                         </div>
                     </Section>
+
+                     <div id="qualify-form" className="block lg:hidden py-16">
+                        <ApplicationFormArea view={view} setView={setView} shake={shakeForm} />
+                    </div>
 
                     <Section>
-                        <h2 className="text-3xl font-bold text-center text-purple-400 mb-12">A Simple 3-Step Process</h2>
-                        <div className="grid md:grid-cols-3 gap-8 text-center">
-                           <div className="bg-slate-300 p-6 rounded-lg shadow-lg">
-                        <div className="w-24 h-24 rounded-full bg-brand-blue-light text-brand-blue flex items-center justify-center text-3xl font-bold mx-auto">1</div>
-                        <h4 className="mt-4 text-xl font-bold">Prequalify Online</h4>
-                        <p className="text-md mt-2 text-neutral-medium">Tell us about your business in minutes.</p>
-                    </div>
-                    <div className="bg-slate-300 p-6 rounded-lg shadow-lg">
-                        <div className="w-24 h-24 rounded-full bg-brand-blue-light text-brand-blue flex items-center justify-center text-3xl font-bold mx-auto">2</div>
-                        <h4 className="mt-4 text-xl font-bold">Complete Application</h4>
-                        <p className="text-md mt-2 text-neutral-medium">Provide your detailed financial and company info.</p>
-                    </div>
-                     <div className="bg-slate-300 p-6 rounded-lg shadow-lg">
-                        <div className="w-24 h-24 rounded-full bg-brand-blue-light text-brand-blue flex items-center justify-center text-3xl font-bold mx-auto">3</div>
-                        <h4 className="mt-4 text-xl font-bold">Receive Funds</h4>
-                        <p className="text-md mt-2 text-neutral-medium">Get funded in as fast as 24 hours after approval.</p>
-                    </div>
-                        </div>
+                        <LoanCalculator />
                     </Section>
+
+                    {/* --- QUALIFICATIONS SECTION --- */}
+                    <div id="qualify"><Section>
+                        <div className="bg-slate-800/50 backdrop-blur-sm p-8 rounded-xl border border-white/10">
+                            <h2 className="text-3xl font-bold text-center text-white mb-8">
+                                <span className="bg-gradient-to-r from-teal-300 to-sky-400 bg-clip-text text-transparent">Do I Qualify? Basic Requirements</span>
+                            </h2>
+                            <div className="max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
+                                <div className="flex items-center"><svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-green-400 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg><span className="text-gray-300">6+ Months in Business</span></div>
+                                <div className="flex items-center"><svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-green-400 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg><span className="text-gray-300">$100,000+ Annual Revenue</span></div>
+                                <div className="flex items-center"><svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-green-400 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg><span className="text-gray-300">600+ FICO Score</span></div>
+                                <div className="flex items-center"><svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-green-400 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg><span className="text-gray-300">U.S. Based Business</span></div>
+                            </div>
+                            <p className="text-center text-gray-400 mt-6 text-sm">Meeting these minimums does not guarantee funding. Other factors apply.</p>
+                        </div>
+                    </Section></div>
                     
-                    <div id="learn">
-                        <LearnSection />
-                    </div>
-                    <div id="help">
-                        <HelpSection />
-                    </div>
-                    
+                    {/* --- TESTIMONIALS SECTION --- */}
+                    <TestimonialCarousel />
+                    <ScrollingLogos />
+
+                    {/* --- FAQ SECTION --- */}
+                    <div id="faq"><Section>
+                        <h2 className="text-3xl font-bold text-center text-white mb-12">
+                            <span className="bg-gradient-to-r text-white bg-clip-text text-transparent">Frequently Asked Questions</span>
+                        </h2>
+                        <div className="max-w-3xl mx-auto">
+                            <AccordionItem question="Will checking my eligibility affect my credit score?" answer="No. Our pre-qualification process uses a soft credit inquiry, which does not impact your credit score. A hard inquiry is only performed if you choose to proceed with a full application after receiving an offer." />
+                            <AccordionItem question="How long does the entire process take?" answer="You can pre-qualify in minutes. After you complete the full application and submit the required documents, you can receive a final decision in as little as 24 hours. Funding can occur on the same day as approval." />
+                            <AccordionItem question="What documents are needed for a full application?" answer="Typically, we require your last 3-6 months of business bank statements, your government-issued photo ID, and a voided business check. Depending on the loan amount and type, we may request additional financials like tax returns or profit & loss statements." />
+                            <AccordionItem question="How is LendAPI different from a traditional bank?" answer="Speed and flexibility. Our application is entirely online and powered by smart technology, allowing for much faster decisions than banks. We also have a wider range of qualifications and can often fund businesses that traditional institutions may overlook." />
+                            <AccordionItem question="Is my financial data secure?" answer="Absolutely. We use bank-level 256-bit encryption to secure all data transmitted and stored in our systems. Your privacy and security are our top priority." />
+                        </div>
+                    </Section></div>
                 </div>
 
-                {/* --- RIGHT (STICKY) COLUMN --- */}
                 <div className="hidden lg:block lg:col-span-2">
                     <div className="sticky top-24 h-[calc(100vh-6rem)] flex items-center">
                         <div className="w-full">
-                            <AnimatePresence mode="wait">
-                                {view === 'prequal' ? (
-                                    <motion.div key="prequal" variants={formVariants} initial="hidden" animate="visible" exit="exit">
-                                        <PrequalificationForm onSwitchToLogin={() => setView('login')} />
-                                    </motion.div>
-                                ) : (
-                                    <motion.div key="login" variants={formVariants} initial="hidden" animate="visible" exit="exit">
-                                        <LoginForm onSwitchToPrequal={() => setView('prequal')} />
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
+                            <ApplicationFormArea view={view} setView={setView} shake={shakeForm} />
                         </div>
                     </div>
                 </div>
+
                 <div id="contact" className='lg:col-span-5'>
-                        <Footer />
-                    </div>
+                    <Footer />
+                </div>
             </div>
         </div>
     );
 }
+

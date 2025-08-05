@@ -19,6 +19,7 @@ import AdminDashboard from './admin/AdminDashboard';
 import AdminRoute from './routes/AdminRoute';
 import AdminLayout from './admin/AdminLayout';
 import LandingPage from './pages/LandingPage';
+import UserApplicationDetailPage from './pages/UserApplicationDetailPage';
 
 // Create a client
 const queryClient = new QueryClient();
@@ -39,6 +40,7 @@ function App() {
             <Route element={<ProtectedRoute />}>
             <Route element={<ProtectedLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/application/:id" element={<UserApplicationDetailPage />} /> 
           <Route
             path="/loan/*"
             element={

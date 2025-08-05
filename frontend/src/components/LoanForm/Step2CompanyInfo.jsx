@@ -87,7 +87,7 @@ export default function Step2CompanyInfo() {
     };
 
     return (
-        <div className="max-w-4xl mx-auto mt-8 px-4">
+        <div className="max-w-5xl mx-auto mt-8 px-4">
             <ProgressStepper currentStep={2} />
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 {/* Main Form Content */}
