@@ -1,142 +1,246 @@
-import { useState ,useRef} from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useEffect } from 'react';
+import { useState, useRef, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
-
-export const Section = ({ children, className = '' }) => (
-    // Removed max-w class to let it fill the parent grid column
-    <motion.section 
-        className={`py-20 ${className}`}
-        initial={{ opacity: 0, y: 50 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.6 }}
-    >
-        <div>{children}</div>
-    </motion.section>
+export const Section = ({ children, className = "" }) => (
+  <motion.section
+    className={`py-20 ${className}`}
+    initial={{ opacity: 0, y: 50 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true, amount: 0.3 }}
+    transition={{ duration: 0.6 }}
+  >
+    <div>{children}</div>
+  </motion.section>
 );
 
 export const TopNav = ({ onShowLogin }) => {
-    const [isScrolled, setIsScrolled] = useState(false);
-    useEffect(() => {
-        const handleScroll = () => setIsScrolled(window.scrollY > 10);
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
-    return (
-        <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'pt-2' : ''}`}>
-            <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center transition-all duration-300 ${isScrolled ? 'bg-slate-300 backdrop-blur-md shadow-lg rounded-xl py-4' : 'bg-transparent py-6'}`}>
-                <div className="flex items-center space-x-2">
-                    <img src="/lendapi_logo.jpeg" alt="LendAPI Logo" className="h-8" />
-                    <span className={`text-2xl font-bold transition-colors ${isScrolled ? 'text-neutral-dark' : 'text-white'}`}>LendAPI</span>
-                </div>
-                <div className="hidden md:flex space-x-8">
-                    <a href="#solutions" className={`font-semibold transition-colors ${isScrolled ? 'text-neutral-medium hover:text-brand-blue' : 'text-gray-200 hover:text-white'}`}>Solutions</a>
-                    <a href="#qualify" className={`font-semibold transition-colors ${isScrolled ? 'text-neutral-medium hover:text-brand-blue' : 'text-gray-200 hover:text-white'}`}>Qualify</a>
-                    <a href="#faq" className={`font-semibold transition-colors ${isScrolled ? 'text-neutral-medium hover:text-brand-blue' : 'text-gray-200 hover:text-white'}`}>FAQ</a>
-                </div>
-                <motion.button type="button" onClick={onShowLogin} className={`px-5 py-2 border-2 rounded-md font-bold transition-all ${isScrolled ? 'border-brand-blue text-brand-blue hover:bg-brand-blue hover:text-white' : 'border-white text-white hover:bg-white hover:text-neutral-dark'}`} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                    Login
-                </motion.button>
-            </div>
-        </nav>
-    );
+  const [isScrolled, setIsScrolled] = useState(false);
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 10);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  return (
+    <nav
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        isScrolled ? "pt-2" : ""
+      }`}
+    >
+      <div
+        className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center transition-all duration-300 ${
+          isScrolled
+            ? "bg-white/60 backdrop-blur-lg shadow-lg rounded-xl py-4"
+            : "bg-transparent py-6"
+        }`}
+      >
+        <div className="flex items-center space-x-2">
+          <img src="/lendapi_logo.jpeg" alt="LendAPI Logo" className="h-8" />
+          <span
+            className={`text-2xl font-bold transition-colors text-slate-800`}
+          >
+            LendAPI
+          </span>
+        </div>
+        <div className="hidden md:flex space-x-8">
+          <a
+            href="#solutions"
+            className={`font-semibold transition-colors ${
+              isScrolled
+                ? "text-slate-600 hover:text-purple-600"
+                : "text-slate-700 hover:text-slate-900"
+            }`}
+          >
+            Solutions
+          </a>
+          <a
+            href="#qualify"
+            className={`font-semibold transition-colors ${
+              isScrolled
+                ? "text-slate-600 hover:text-purple-600"
+                : "text-slate-700 hover:text-slate-900"
+            }`}
+          >
+            Qualify
+          </a>
+          <a
+            href="#faq"
+            className={`font-semibold transition-colors ${
+              isScrolled
+                ? "text-slate-600 hover:text-purple-600"
+                : "text-slate-700 hover:text-slate-900"
+            }`}
+          >
+            FAQ
+          </a>
+        </div>
+        <motion.button
+          type="button"
+          onClick={onShowLogin}
+          className={`px-5 py-2 border-2 rounded-md font-bold transition-all ${
+            isScrolled
+              ? "border-purple-600 text-purple-600 hover:bg-purple-600 hover:text-white"
+              : "border-slate-800 text-slate-800 hover:bg-slate-800 hover:text-white"
+          }`}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+        >
+          Login
+        </motion.button>
+      </div>
+    </nav>
+  );
 };
 
-
 export const FundingSolutionCard = ({ icon, title, description }) => (
-    <div className="bg-slate-800/50 backdrop-blur-sm p-6 rounded-xl border border-white/10 text-center">
-        <div className="w-16 h-16 mx-auto bg-purple-500/20 text-purple-300 rounded-lg flex items-center justify-center mb-4">
-            {icon}
-        </div>
-        <h4 className="text-xl font-bold text-white">{title}</h4>
-        <p className="mt-2 text-gray-300">{description}</p>
+  <div className="bg-white/40 backdrop-blur-md p-6 rounded-xl border border-white/50 text-center">
+    <div className="w-16 h-16 mx-auto bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center mb-4">
+      {icon}
     </div>
+    <h4 className="text-xl font-bold text-slate-800">{title}</h4>
+    <p className="mt-2 text-slate-600">{description}</p>
+  </div>
 );
 
 export const AccordionItem = ({ question, answer }) => {
-    const [isOpen, setIsOpen] = useState(false);
-    return (
-        <div className="border-b border-white/10">
-            <button onClick={() => setIsOpen(!isOpen)} className="w-full flex justify-between items-center text-left py-4">
-                <span className="font-semibold text-lg text-white">{question}</span>
-                <motion.span animate={{ rotate: isOpen ? 180 : 0 }} className="text-purple-300">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
-                </motion.span>
-            </button>
-            <AnimatePresence>
-                {isOpen && (
-                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                        <p className="pb-4 text-gray-300">{answer}</p>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-        </div>
-    );
-}
-
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <div className="border-b border-slate-300/70">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="w-full flex justify-between items-center text-left py-4"
+      >
+        <span className="font-semibold text-lg text-slate-800">{question}</span>
+        <motion.span
+          animate={{ rotate: isOpen ? 180 : 0 }}
+          className="text-purple-600"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M19 9l-7 7-7-7"
+            />
+          </svg>
+        </motion.span>
+      </button>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden"
+          >
+            <p className="pb-4 text-slate-600">{answer}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
 
 export const LoanCalculator = () => {
-    const [amount, setAmount] = useState(50000);
-    const [term, setTerm] = useState(12);
-    const estimatedPayment = (amount / term * 1.1).toFixed(2); 
+  const [amount, setAmount] = useState(50000);
+  const [term, setTerm] = useState(12);
+  const estimatedPayment = ((amount / term) * 1.1).toFixed(2);
 
-    return (
-        <div className="bg-slate-800/50 backdrop-blur-sm p-8 rounded-xl border border-white/10 text-white max-w-2xl mx-auto">
-            <h3 className="text-2xl font-bold text-center mb-6">Estimate Your Funding</h3>
-            <div className="space-y-6">
-                 <div>
-                    <div className="flex justify-between items-center mb-2">
-                        <label htmlFor="amount" className="font-semibold">Loan Amount</label>
-                        <span className="text-xl font-bold text-purple-300">${new Intl.NumberFormat().format(amount)}</span>
-                    </div>
-                    <input type="range" id="amount" min="10000" max="500000" step="5000" value={amount} onChange={(e) => setAmount(e.target.value)} className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-purple-500" />
-                </div>
-                <div>
-                    <div className="flex justify-between items-center mb-2">
-                        <label htmlFor="term" className="font-semibold">Repayment Term</label>
-                        <span className="text-xl font-bold text-purple-300">{term} Months</span>
-                    </div>
-                     <input type="range" id="term" min="6" max="36" step="1" value={term} onChange={(e) => setTerm(e.target.value)} className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-purple-500" />
-                </div>
-            </div>
-            <div className="mt-8 pt-6 border-t border-white/10 text-center">
-                <p className="text-gray-300">Estimated Monthly Payment</p>
-                <p className="text-4xl font-bold text-white mt-2">${new Intl.NumberFormat().format(estimatedPayment)}</p>
-                <p className="text-md text-yellow-300/80 mt-4 font-semibold">
-                    This is a hypothetical estimate and is not an offer of credit.
-                </p>
-                <p className="text-xs text-gray-400 mt-2">
-                    Actual rates, fees, and payments will vary based on your full application, creditworthiness, and underwriting. Final terms will be detailed in your loan agreement.
-                </p>
-            </div>
+  return (
+    <div className="bg-white/40 backdrop-blur-md p-8 rounded-xl border border-white/50 text-slate-800 max-w-2xl mx-auto">
+      <h3 className="text-2xl font-bold text-center mb-6">
+        Estimate Your Funding
+      </h3>
+      <div className="space-y-6">
+        <div>
+          <div className="flex justify-between items-center mb-2">
+            <label htmlFor="amount" className="font-semibold">
+              Loan Amount
+            </label>
+            <span className="text-xl font-bold text-purple-600">
+              ${new Intl.NumberFormat().format(amount)}
+            </span>
+          </div>
+          <input
+            type="range"
+            id="amount"
+            min="10000"
+            max="500000"
+            step="5000"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            className="w-full h-2 bg-slate-300 rounded-lg appearance-none cursor-pointer accent-purple-600"
+          />
         </div>
-    )
+        <div>
+          <div className="flex justify-between items-center mb-2">
+            <label htmlFor="term" className="font-semibold">
+              Repayment Term
+            </label>
+            <span className="text-xl font-bold text-purple-600">
+              {term} Months
+            </span>
+          </div>
+          <input
+            type="range"
+            id="term"
+            min="6"
+            max="36"
+            step="1"
+            value={term}
+            onChange={(e) => setTerm(e.target.value)}
+            className="w-full h-2 bg-slate-300 rounded-lg appearance-none cursor-pointer accent-purple-600"
+          />
+        </div>
+      </div>
+      <div className="mt-8 pt-6 border-t border-slate-300/70 text-center">
+        <p className="text-slate-600">Estimated Monthly Payment</p>
+        <p className="text-4xl font-bold text-slate-900 mt-2">
+          ${new Intl.NumberFormat().format(estimatedPayment)}
+        </p>
+        <p className="text-md text-amber-700 mt-4 font-semibold">
+          This is a hypothetical estimate and is not an offer of credit.
+        </p>
+        <p className="text-xs text-slate-500 mt-2">
+          Actual rates, fees, and payments will vary based on your full
+          application, creditworthiness, and underwriting. Final terms will be
+          detailed in your loan agreement.
+        </p>
+      </div>
+    </div>
+  );
 };
 
 export const TestimonialCard = ({ quote, name, company, image, amount }) => (
   <motion.div
-    className="min-w-[300px] max-w-[350px] bg-slate-800/50 backdrop-blur-sm p-6 rounded-xl border border-white/10 mr-6 flex-shrink-0"
+    className="min-w-[300px] max-w-[350px] bg-white/40 backdrop-blur-md p-6 rounded-xl border border-white/50 mr-6 flex-shrink-0"
     initial={{ opacity: 0, y: 40 }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true, amount: 0.5 }}
     transition={{ duration: 0.5 }}
   >
-    <p className="text-gray-200 italic">"{quote}"</p>
+    <p className="text-slate-700 italic">"{quote}"</p>
     <div className="flex items-center mt-4">
       <img
         src={image}
         alt={`Headshot of ${name}, ${company}`}
-        className="w-12 h-12 rounded-full object-cover bg-gray-500"
+        className="w-12 h-12 rounded-full object-cover bg-gray-300"
         loading="lazy"
       />
       <div className="ml-4">
-        <p className="font-bold text-white">{name}</p>
-        <p className="text-sm text-gray-400">{company}</p>
+        <p className="font-bold text-slate-800">{name}</p>
+        <p className="text-sm text-slate-500">{company}</p>
       </div>
       <div className="ml-auto text-right">
-        <p className="text-sm text-gray-400">Funded</p>
-        <p className="font-bold text-green-400">{amount}</p>
+        <p className="text-sm text-slate-500">Funded</p>
+        <p className="font-bold text-green-600">{amount}</p>
       </div>
     </div>
   </motion.div>
@@ -148,43 +252,48 @@ export const TestimonialCarousel = () => {
   const scroll = (direction) => {
     if (scrollRef.current) {
       scrollRef.current.scrollBy({
-        left: direction === 'left' ? -350 : 350,
-        behavior: 'smooth',
+        left: direction === "left" ? -350 : 350,
+        behavior: "smooth",
       });
     }
   };
 
   const testimonials = [
     {
-      quote: "LendAPI provided the capital we needed to scale our inventory, and the process was unbelievably fast.",
+      quote:
+        "LendAPI provided the capital we needed to scale our inventory, and the process was unbelievably fast.",
       name: "Jane Doe",
       company: "Founder, Innovate Co.",
       image: "https://i.pravatar.cc/150?u=jane_doe",
       amount: "$250,000",
     },
     {
-      quote: "We secured funding in 48 hours. The team at LendAPI was responsive and helpful throughout.",
+      quote:
+        "We secured funding in 48 hours. The team at LendAPI was responsive and helpful throughout.",
       name: "John Smith",
       company: "CEO, Tech Solutions Ltd.",
       image: "https://i.pravatar.cc/150?u=john_smith",
       amount: "$1.2M",
     },
     {
-      quote: "Thanks to LendAPI, we could open our second location without delay. Super easy process!",
+      quote:
+        "Thanks to LendAPI, we could open our second location without delay. Super easy process!",
       name: "Sara Lee",
       company: "Owner, Lee’s Deli",
       image: "https://i.pravatar.cc/150?u=sara_lee",
       amount: "$100,000",
     },
     {
-      quote: "Our seasonal business needed quick cash flow support — LendAPI delivered right on time.",
+      quote:
+        "Our seasonal business needed quick cash flow support — LendAPI delivered right on time.",
       name: "Carlos Ramirez",
       company: "Founder, GreenScape",
       image: "https://i.pravatar.cc/150?u=carlos_ramirez",
       amount: "$80,000",
     },
     {
-      quote: "What stood out was the transparency and the speed. Highly recommend LendAPI for SMBs.",
+      quote:
+        "What stood out was the transparency and the speed. Highly recommend LendAPI for SMBs.",
       name: "Emily Chen",
       company: "COO, ByteSpark",
       image: "https://i.pravatar.cc/150?u=emily_chen",
@@ -194,18 +303,23 @@ export const TestimonialCarousel = () => {
 
   return (
     <Section>
-      <h2 className="text-3xl font-bold text-center text-white mb-8">Trusted by Businesses Like Yours</h2>
+      <h2 className="text-3xl font-bold text-center text-slate-800 mb-8">
+        Trusted by Businesses Like Yours
+      </h2>
 
       <div className="relative">
-        {/* Arrows */}
-        <button onClick={() => scroll('left')} className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-black/40 text-white p-2 rounded-full hover:bg-black/60">
+        <button
+          onClick={() => scroll("left")}
+          className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white/50 text-slate-700 p-2 rounded-full hover:bg-white/80"
+        >
           &#8592;
         </button>
-        <button onClick={() => scroll('right')} className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-black/40 text-white p-2 rounded-full hover:bg-black/60">
+        <button
+          onClick={() => scroll("right")}
+          className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white/50 text-slate-700 p-2 rounded-full hover:bg-white/80"
+        >
           &#8594;
         </button>
-
-        {/* Scrollable Container */}
         <div
           ref={scrollRef}
           className="flex overflow-x-auto no-scrollbar px-2 py-4"
@@ -220,125 +334,155 @@ export const TestimonialCarousel = () => {
 };
 
 export const Footer = () => (
-    <footer className="bg-slate-900/50 text-gray-400 text-sm py-12 border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-                <div>
-                    <h5 className="font-bold text-white mb-2">LendAPI</h5>
-                    <p>Your trusted partner in securing the capital your business needs to thrive.</p>
-                </div>
-                <div>
-                    <h5 className="font-bold text-white mb-2">Navigation</h5>
-                    <ul className="space-y-2">
-                        <li><a href="#solutions" className="hover:text-white">Solutions</a></li>
-                        <li><a href="#qualify-form" className="hover:text-white">Qualify</a></li>
-                        <li><a href="#faq" className="hover:text-white">FAQ</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h5 className="font-bold text-white mb-2">Legal</h5>
-                    <ul className="space-y-2">
-                        <li><a href="/privacy-policy" className="hover:text-white">Privacy Policy</a></li>
-                        <li><a href="/terms-of-service" className="hover:text-white">Terms of Service</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h5 className="font-bold text-white mb-2">Security</h5>
-                    <p>Your data is protected with bank-level 256-bit encryption.</p>
-                </div>
-            </div>
-            <div className="mt-10 pt-8 border-t border-white/10 text-center text-xs">
-                <p className="mb-2">
-                    Copyright © {new Date().getFullYear()} LendAPI. All Rights Reserved.
-                </p>
-                <p className="max-w-4xl mx-auto">
-                    IMPORTANT: Loans made or arranged pursuant to a California Financing Law license #60DBO-XXXXX. 
-                    LendAPI is a broker/lender for commercial purposes only. All offers are subject to final underwriting and approval.
-                </p>
-            </div>
+  <footer className="bg-slate-100 text-slate-600 text-sm py-12 border-t border-slate-200">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div>
+          <h5 className="font-bold text-slate-800 mb-2">LendAPI</h5>
+          <p>
+            Your trusted partner in securing the capital your business needs to
+            thrive.
+          </p>
         </div>
-    </footer>
+        <div>
+          <h5 className="font-bold text-slate-800 mb-2">Navigation</h5>
+          <ul className="space-y-2">
+            <li>
+              <a href="#solutions" className="hover:text-slate-900">
+                Solutions
+              </a>
+            </li>
+            <li>
+              <a href="#qualify-form" className="hover:text-slate-900">
+                Qualify
+              </a>
+            </li>
+            <li>
+              <a href="#faq" className="hover:text-slate-900">
+                FAQ
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h5 className="font-bold text-slate-800 mb-2">Legal</h5>
+          <ul className="space-y-2">
+            <li>
+              <a href="/privacy-policy" className="hover:text-slate-900">
+                Privacy Policy
+              </a>
+            </li>
+            <li>
+              <a href="/terms-of-service" className="hover:text-slate-900">
+                Terms of Service
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h5 className="font-bold text-slate-800 mb-2">Security</h5>
+          <p>Your data is protected with bank-level 256-bit encryption.</p>
+        </div>
+      </div>
+      <div className="mt-10 pt-8 border-t border-slate-200/80 text-center text-xs">
+        <p className="mb-2">
+          Copyright © {new Date().getFullYear()} LendAPI. All Rights Reserved.
+        </p>
+        <p className="max-w-4xl mx-auto text-slate-500">
+          IMPORTANT: Loans made or arranged pursuant to a California Financing
+          Law license #60DBO-XXXXX. LendAPI is a broker/lender for commercial
+          purposes only. All offers are subject to final underwriting and
+          approval.
+        </p>
+      </div>
+    </div>
+  </footer>
 );
 
-
 export const ScrollDownArrow = ({ targetId }) => {
+  const handleScroll = () => {
+    document
+      .getElementById(targetId)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
-    const handleScroll = () => {
-        const targetElement = document.getElementById(targetId);
-        if (targetElement) {
-            targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-    };
-
-    return (
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.5 }}
+      className="absolute bottom-10 left-1/2 -translate-x-1/2"
+    >
+      <button
+        onClick={handleScroll}
+        className="p-2 group"
+        aria-label="Scroll to next section"
+      >
         <motion.div
-            // Animation for fading in
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            // Absolute positioning to place it at the bottom-center of its parent
-            className="absolute bottom-10 left-1/2 -translate-x-1/2"
+          animate={{ y: [0, 10, 0] }}
+          transition={{
+            duration: 1.5,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
         >
-            <button 
-                onClick={handleScroll} 
-                className="p-2 group" 
-                aria-label="Scroll to next section"
-            >
-                <motion.div
-                    // Animation for bouncing effect
-                    animate={{ y: [0, 10, 0] }}
-                    transition={{
-                        duration: 1.5,
-                        repeat: Infinity,
-                        ease: 'easeInOut'
-                    }}
-                >
-                    <svg className="w-8 h-8 text-white/50 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </svg>
-                </motion.div>
-            </button>
+          <svg
+            className="w-8 h-8 text-slate-500/70 group-hover:text-slate-800 transition-colors"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M19 9l-7 7-7-7"
+            />
+          </svg>
         </motion.div>
-    );
-}; 
-
+      </button>
+    </motion.div>
+  );
+};
 
 const LOGOS = [
-    { src: "/logos/creditmountain_logo.jpeg", alt: "creditmountain" },
-    { src: "/logos/fletchapi_logo.jpeg", alt: "fletchapi" },
-    { src: "/logos/gowalnut_logo.jpeg", alt: "gowalnut" },
-    { src: "/logos/innova_solutions_logo.jpeg", alt: "innova_solutions" },
-    { src: "/logos/StellarFi_logo.png", alt: "StellarFi" },
-    { src: "/logos/gestalt_logo.jpeg", alt: "gestalt" },
-    { src: "/logos/openledgerhq_logo.jpeg", alt: "openledgerhq" },
+  { src: "/logos/creditmountain_logo.jpeg", alt: "creditmountain" },
+  { src: "/logos/fletchapi_logo.jpeg", alt: "fletchapi" },
+  { src: "/logos/gowalnut_logo.jpeg", alt: "gowalnut" },
+  { src: "/logos/innova_solutions_logo.jpeg", alt: "innova_solutions" },
+  { src: "/logos/StellarFi_logo.png", alt: "StellarFi" },
+  { src: "/logos/gestalt_logo.jpeg", alt: "gestalt" },
+  { src: "/logos/openledgerhq_logo.jpeg", alt: "openledgerhq" },
 ];
 
 export const ScrollingLogos = () => {
   return (
-    <section className="py-16 md:py-24  border-y border-white/10">
+    <section className="py-16 md:py-24 border-y border-slate-200/70">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-2xl font-bold text-center text-white mb-2">
+        <h2 className="text-2xl font-bold text-center text-slate-800 mb-2">
           Powering Growth For Companies Across The Nation
         </h2>
-        <p className="text-center text-gray-300 mb-12">
-            From innovative startups to established industry leaders.
+        <p className="text-center text-slate-600 mb-12">
+          From innovative startups to established industry leaders.
         </p>
 
         <div className="relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,white_20%,white_80%,transparent)]">
-          
           <div className="flex w-max animate-marquee">
             {[...LOGOS, ...LOGOS].map((logo, index) => (
-              <div key={index} className="flex-shrink-0 w-40 h-28 flex items-center justify-center mx-8">
-                <img 
-                  src={logo.src} 
-                  alt={logo.alt} 
+              <div
+                key={index}
+                className="flex-shrink-0 w-40 h-28 flex items-center justify-center mx-8"
+              >
+                <img
+                  src={logo.src}
+                  alt={logo.alt}
                   className="max-h-20 w-auto object-contain"
                   aria-hidden={index >= LOGOS.length}
                 />
               </div>
             ))}
-
           </div>
         </div>
       </div>

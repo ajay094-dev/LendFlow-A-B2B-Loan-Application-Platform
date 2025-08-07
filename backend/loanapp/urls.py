@@ -13,6 +13,7 @@ from .views import (
     ApplicationCreateAPIView,
     ApplicationDeleteAPIView,
     UserApplicationDetailView,
+    MockCreditCheckGatewayView,
     )
 urlpatterns = [
     # Main endpoint for getting and autosaving application data
@@ -42,5 +43,10 @@ urlpatterns = [
         'application/<int:pk>/',
         UserApplicationDetailView.as_view(),
         name='user_application_detail_api'
+    ),
+    path(
+        'run-credit-check/',
+        MockCreditCheckGatewayView.as_view(),
+        name='run_credit_check_api'
     ),
 ]

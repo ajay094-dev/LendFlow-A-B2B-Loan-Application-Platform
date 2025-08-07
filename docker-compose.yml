@@ -71,7 +71,35 @@ services:
     restart: on-failure
 
 
+  mongodb:
+    image: mongo:latest
+    container_name: web_form_autosave_mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: on-failure
+
+
+  microservice:
+    build:
+      context: ./microservice
+      dockerfile: Dockerfile
+    image: web_form_autosave_microservice_local
+    container_name: web_form_autosave_microservice
+    volumes:
+      - ./microservice:/code:z
+    env_file:
+      - ./microservice/.env # Use the example env file
+    ports:
+      - "8001:8001" # Expose on a different port to avoid conflict with Django
+    depends_on:
+      - redis
+      - mongodb
+    restart: on-failure
+
 volumes: # Define named volumes for data persistence
   postgres_data: {}
   postgres_data_backups: {}
   redis_data: {}
+  mongo_data: {}

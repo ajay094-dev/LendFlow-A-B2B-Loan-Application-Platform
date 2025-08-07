@@ -25,3 +25,5 @@ CELERY_FLOWER_PASSWORD=dev_flower_password # CHANGE ME!
 # PostgreSQL Connection for Django's DATABASES setting
 DATABASE_URL=postgres://webformuser:webformpassword@postgres:5432/webformdb
 # Ensure values match the 'postgres' service environment in docker-compose.yml
+
+MICROSERVICE_API_KEY=lendapi-dev-key

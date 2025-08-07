@@ -1,5 +1,6 @@
 # loanapp/views.py
 import decimal
+import requests
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -9,7 +10,8 @@ from rest_framework.permissions import IsAdminUser
 from django.contrib.auth import get_user_model, login, authenticate
 from rest_framework_simplejwt.tokens import RefreshToken
 from dj_rest_auth.jwt_auth import set_jwt_cookies
-
+from django.conf import settings
+from datetime import datetime
 from .models import (
     LoanApplication, FundingInfo, CompanyInfo, FinancialInfo,
     OwnershipInfo, DocumentInfo, Prequalification
@@ -309,3 +311,49 @@ class UserApplicationDetailView(generics.RetrieveAPIView):
     def get_queryset(self):
         # This is the key security step: ensure users can only see their own applications.
         return LoanApplication.objects.filter(user=self.request.user)
+    
+
+class MockCreditCheckGatewayView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        ssn = request.data.get("ssn")
+        dob = request.data.get("dob")
+
+        if not ssn or not dob:
+            return Response(
+                {"error": "SSN and DOB are required."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # --- THIS IS THE FIX ---
+        try:
+            # 2. Parse the incoming timestamp string from the frontend
+            dob_datetime = datetime.fromisoformat(dob.replace('Z', '+00:00'))
+            # 3. Format it into the YYYY-MM-DD string the microservice expects
+            formatted_dob = dob_datetime.strftime('%Y-%m-%d')
+        except ValueError:
+            return Response({"error": "Invalid DOB format received."}, status=status.HTTP_400_BAD_REQUEST)
+        # ---------------------
+
+        microservice_url = "http://microservice:8001/run/mock-credit-check"
+
+        headers = {
+            "X-API-Key": settings.MICROSERVICE_API_KEY,
+            "Content-Type": "application/json"
+        }
+
+        payload = {
+            "ssn": ssn,
+            "dob": formatted_dob # 4. Send the correctly formatted date
+        }
+
+        try:
+            response = requests.post(microservice_url, headers=headers, json=payload, timeout=10)
+            response.raise_for_status()
+            return Response(response.json(), status=response.status_code)
+        except requests.exceptions.RequestException as e:
+            return Response(
+                {"error": "Failed to connect to the credit check service.", "details": str(e)},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE
+            )

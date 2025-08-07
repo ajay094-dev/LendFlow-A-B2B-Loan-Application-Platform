@@ -329,3 +329,5 @@ SPECTACULAR_SETTINGS = {
 # Your stuff...
 # ------------------------------------------------------------------------------
 FIELD_ENCRYPTION_KEY = env("FIELD_ENCRYPTION_KEY")
+
+MICROSERVICE_API_KEY = env("MICROSERVICE_API_KEY", default="your-fallback-key")
