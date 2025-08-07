@@ -137,51 +137,92 @@ export default function Step5Documents() {
     const canFinish = formValues.bank_statements_b64 || formValues.bank_connection_ref;
 
     return (
-        <div className="max-w-5xl mx-auto mt-8 px-4">
-            <ProgressStepper currentStep={5} />
-            <h2 className="text-2xl font-bold mb-4">Provide Your Financial History</h2>
-            <p className="text-gray-600 mb-6">You can connect your bank for instant verification or upload your statements manually.</p>
-            
+      <div className="max-w-5xl mx-auto mt-8 px-4">
+        <ProgressStepper currentStep={5} />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {/* Main Content Column */}
+          <div className="md:col-span-2">
+            <h2 className="text-2xl font-bold mb-4">
+              Provide Your Financial History
+            </h2>
+            <p className="text-gray-600 mb-6">
+              You can connect your bank for instant verification or upload your
+              statements manually.
+            </p>
+
             <div className="space-y-6">
-                <BankConnection 
-                    setValue={setValue} 
-                    fieldName="bank_connection_ref"
-                    connectionReference={formValues.bank_connection_ref} 
-                />
+              <BankConnection
+                setValue={setValue}
+                fieldName="bank_connection_ref"
+                connectionReference={formValues.bank_connection_ref}
+              />
 
-                <div className="relative text-center">
-                    <hr className="border-gray-300" />
-                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-white px-2 text-gray-500 font-medium">OR</span>
-                </div>
+              <div className="relative text-center">
+                <hr className="border-gray-300" />
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-white px-2 text-gray-500 font-medium">
+                  OR
+                </span>
+              </div>
 
-                <FileUploader
-                    setValue={setValue}
-                    label="Manually Upload 6 Months Business Bank Statements"
-                    fieldName="bank_statements_b64"
-                    description="Upload the most recent PDF bank statements."
-                    fileReference={formValues.bank_statements_b64}
-                />
+              <FileUploader
+                setValue={setValue}
+                label="Manually Upload 6 Months Business Bank Statements"
+                fieldName="bank_statements_b64"
+                description="Upload the most recent PDF bank statements."
+                fileReference={formValues.bank_statements_b64}
+              />
             </div>
 
-            <div className="flex justify-between items-center pt-8">
-                <button type="button" onClick={() => navigate('/loan/step-4')} className="font-medium text-gray-700">Back</button>
-                
+            <div className="flex justify-between items-center pt-8 mt-8 border-t">
+              <button
+                type="button"
+                onClick={() => navigate("/loan/step-4")}
+                className="font-semibold text-gray-700 hover:text-gray-900"
+              >
+                Back
+              </button>
+              <div className="flex items-center space-x-4">
                 <button
-                    type="button"
-                    onClick={() => navigate('/dashboard')}
-                    className="font-semibold text-gray-700 hover:text-gray-900"
+                  type="button"
+                  onClick={() => navigate("/dashboard")}
+                  className="font-semibold text-gray-700 hover:text-gray-900"
                 >
-                    Save & Exit
+                  Save & Exit
                 </button>
-                <button 
-                    onClick={handleFinalSubmit} 
-                    disabled={!canFinish}
-                    className="bg-purple-600 text-white px-8 py-3 rounded-lg font-bold disabled:bg-gray-400"
+                <button
+                  onClick={handleFinalSubmit}
+                  disabled={!canFinish}
+                  className="bg-purple-600 text-white px-8 py-3 rounded-lg font-bold disabled:bg-gray-400"
                 >
-                    Finish Application
+                  Finish Application
                 </button>
+              </div>
             </div>
-            <SavingToast status={{ loading: 'saving', success: 'saved', error: 'error', idle: 'idle' }[saveStatus]} />
+          </div>
+          <div className="p-6 bg-purple-50 rounded-lg h-fit">
+            <h3 className="text-lg font-bold text-purple-800">Step 5</h3>
+            <h4 className="text-xl font-bold mt-1">Financial History</h4>
+            <p className="mt-2 text-gray-600">
+              Connecting your bank or uploading statements allows us to verify
+              your revenue and finalize your funding options.
+            </p>
+            <hr className="my-6" />
+            <h4 className="font-semibold">Questions?</h4>
+            <p className="mt-1 text-gray-600">
+              Use the chat bot for assistance.
+            </p>
+          </div>
         </div>
+        <SavingToast
+          status={
+            {
+              loading: "saving",
+              success: "saved",
+              error: "error",
+              idle: "idle",
+            }[saveStatus]
+          }
+        />
+      </div>
     );
 }
