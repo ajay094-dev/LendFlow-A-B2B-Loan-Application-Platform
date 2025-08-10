@@ -78,13 +78,13 @@ class Prequalification(models.Model):
         blank=True,
     )
 
-    # --- Contact Info (Now allows null/blank) ---
+    # --- Contact Info  ---
     first_name = models.CharField(max_length=150, null=True, blank=True)
     last_name = models.CharField(max_length=150, null=True, blank=True)
     email = models.EmailField(unique=True, null=True, blank=True)
     phone_number = models.CharField(max_length=20, null=True, blank=True)
 
-    # --- Loan & Business Details (Now allows null/blank where appropriate) ---
+    # --- Loan & Business Details ---
     loan_amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     loan_purpose = models.CharField(max_length=100, null=True, blank=True)
     loan_term_months = models.IntegerField(null=True, blank=True)

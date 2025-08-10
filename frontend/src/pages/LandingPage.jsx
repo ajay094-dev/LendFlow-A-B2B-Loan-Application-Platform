@@ -17,6 +17,7 @@ import {
   Footer,
   ScrollDownArrow,
   ScrollingLogos,
+  FloatingCredibilityStats,
 } from "./LandingPageComponents";
 
 const DYNAMIC_HEADLINES = ["Growth", "Inventory", "Expansion", "Payroll"];
@@ -58,9 +59,7 @@ const LoginForm = ({ onSwitchToPrequal }) => {
   };
 
   return (
-    // MODIFIED: Changed background to a lighter, semi-transparent white for a "frosted glass" effect.
     <div className="w-full p-8 space-y-4 bg-white/40 backdrop-blur-lg rounded-2xl shadow-2xl border border-white/50">
-      {/* MODIFIED: Adjusted text color for better readability on the new lighter background. */}
       <h2 className="text-2xl font-bold text-center text-purple-600">
         Welcome Back
       </h2>
@@ -194,6 +193,8 @@ export default function LandingPage() {
     <div>
       <TopNav onShowLogin={() => setView("login")} />
 
+      <FloatingCredibilityStats />
+
       <div
         className="h-screen w-screen fixed top-0 left-0 -z-10 bg-cover bg-center"
         style={{ backgroundImage: "url('/bg.png')" }}
@@ -218,7 +219,6 @@ export default function LandingPage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
                   transition={{ duration: 0.5, ease: "easeInOut" }}
-                  // This gradient will look great against the new theme.
                   className="bg-gradient-to-r from-purple-500 to-blue-500 bg-clip-text text-transparent block"
                 >
                   {dynamicHeadline}
@@ -229,7 +229,6 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              // MODIFIED: Changed text color for readability.
               className="mt-6 text-lg text-slate-700 max-w-lg"
             >
               Your trusted partner in securing the capital your business needs
@@ -529,12 +528,10 @@ export default function LandingPage() {
           {/* --- FAQ SECTION --- */}
           <div id="faq">
             <Section>
-              {/* MODIFIED: Changed text color for readability. */}
               <h2 className="text-3xl font-bold text-center text-slate-800 mb-12">
                 Frequently Asked Questions
               </h2>
               <div className="max-w-3xl mx-auto">
-                {/* NOTE: You will need to update the AccordionItem component to use dark text on a light/transparent background as well. */}
                 <AccordionItem
                   question="Will checking my eligibility affect my credit score?"
                   answer="No. Our pre-qualification process uses a soft credit inquiry, which does not impact your credit score. A hard inquiry is only performed if you choose to proceed with a full application after receiving an offer."

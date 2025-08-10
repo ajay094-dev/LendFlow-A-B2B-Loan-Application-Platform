@@ -1,5 +1,10 @@
-import { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, useCallback, useRef } from "react";
+import {
+  motion,
+  AnimatePresence,
+  useTransform,
+  useScroll,
+} from "framer-motion";
 
 export const Section = ({ children, className = "" }) => (
   <motion.section
@@ -218,13 +223,21 @@ export const LoanCalculator = () => {
   );
 };
 
-export const TestimonialCard = ({ quote, name, company, image, amount }) => (
+export const TestimonialCard = ({
+  quote,
+  name,
+  company,
+  image,
+  amount,
+  isActive,
+}) => (
   <motion.div
-    className="min-w-[300px] max-w-[350px] bg-white/40 backdrop-blur-md p-6 rounded-xl border border-white/50 mr-6 flex-shrink-0"
-    initial={{ opacity: 0, y: 40 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, amount: 0.5 }}
-    transition={{ duration: 0.5 }}
+    className="w-full bg-white/40 backdrop-blur-md p-6 rounded-xl border border-white/50"
+    animate={{
+      scale: isActive ? 1 : 0.85,
+      opacity: isActive ? 1 : 0.7,
+    }}
+    transition={{ type: "spring", stiffness: 200, damping: 25 }}
   >
     <p className="text-slate-700 italic">"{quote}"</p>
     <div className="flex items-center mt-4">
@@ -247,16 +260,7 @@ export const TestimonialCard = ({ quote, name, company, image, amount }) => (
 );
 
 export const TestimonialCarousel = () => {
-  const scrollRef = useRef(null);
-
-  const scroll = (direction) => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollBy({
-        left: direction === "left" ? -350 : 350,
-        behavior: "smooth",
-      });
-    }
-  };
+  const [activeIndex, setActiveIndex] = useState(1);
 
   const testimonials = [
     {
@@ -300,6 +304,42 @@ export const TestimonialCarousel = () => {
       amount: "$300,000",
     },
   ];
+  const carouselRef = useRef(null);
+  const [containerWidth, setContainerWidth] = useState(0);
+
+  useEffect(() => {
+    const element = carouselRef.current;
+    if (!element) return;
+
+    const resizeObserver = new ResizeObserver(() => {
+      setContainerWidth(element.offsetWidth);
+    });
+
+    resizeObserver.observe(element);
+    return () => resizeObserver.disconnect();
+  }, []);
+
+  const goPrev = useCallback(() => {
+    setActiveIndex((prevIndex) =>
+      prevIndex === 0 ? testimonials.length - 1 : prevIndex - 1
+    );
+  }, [testimonials.length]);
+
+  const goNext = useCallback(() => {
+    setActiveIndex((prevIndex) =>
+      prevIndex === testimonials.length - 1 ? 0 : prevIndex + 1
+    );
+  }, [testimonials.length]);
+
+  useEffect(() => {
+    const autoplay = setInterval(goNext, 5000);
+    return () => clearInterval(autoplay);
+  }, [goNext]);
+  const cardWidth = 350;
+  const cardMargin = 24;
+  const cardPlusMargin = cardWidth + cardMargin;
+  const xOffset =
+    containerWidth / 2 - cardWidth / 2 - activeIndex * cardPlusMargin;
 
   return (
     <Section>
@@ -307,27 +347,80 @@ export const TestimonialCarousel = () => {
         Trusted by Businesses Like Yours
       </h2>
 
-      <div className="relative">
+      <div
+        ref={carouselRef}
+        className="relative w-full max-w-3xl mx-auto h-[250px] overflow-hidden"
+      >
+        <motion.div
+          className="absolute top-0 left-0 h-full flex items-center"
+          animate={{ x: xOffset }}
+          transition={{ type: "spring", stiffness: 200, damping: 25 }}
+        >
+          {testimonials.map((testimonial, i) => (
+            <div key={i} className="w-[350px] mx-3 flex-shrink-0">
+              <TestimonialCard {...testimonial} isActive={i === activeIndex} />
+            </div>
+          ))}
+        </motion.div>
+      </div>
+
+      <div className="flex justify-center items-center gap-8 mt-6">
         <button
-          onClick={() => scroll("left")}
-          className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white/50 text-slate-700 p-2 rounded-full hover:bg-white/80"
+          onClick={goPrev}
+          className="bg-white/50 text-slate-700 p-3 rounded-full hover:bg-white/80 transition-colors shadow-md"
+          aria-label="Previous testimonial"
         >
-          &#8592;
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M15 19l-7-7 7-7"
+            />
+          </svg>
         </button>
-        <button
-          onClick={() => scroll("right")}
-          className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white/50 text-slate-700 p-2 rounded-full hover:bg-white/80"
-        >
-          &#8594;
-        </button>
-        <div
-          ref={scrollRef}
-          className="flex overflow-x-auto no-scrollbar px-2 py-4"
-        >
-          {testimonials.map((t, i) => (
-            <TestimonialCard key={i} {...t} />
+
+        <div className="flex items-center gap-2">
+          {testimonials.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setActiveIndex(i)}
+              className={`w-3 h-3 rounded-full transition-all duration-300 ${
+                i === activeIndex
+                  ? "bg-purple-600 scale-125"
+                  : "bg-slate-300 hover:bg-slate-400"
+              }`}
+              aria-label={`Go to testimonial ${i + 1}`}
+            />
           ))}
         </div>
+
+        <button
+          onClick={goNext}
+          className="bg-white/50 text-slate-700 p-3 rounded-full hover:bg-white/80 transition-colors shadow-md"
+          aria-label="Next testimonial"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M9 5l7 7-7 7"
+            />
+          </svg>
+        </button>
       </div>
     </Section>
   );
@@ -487,5 +580,58 @@ export const ScrollingLogos = () => {
         </div>
       </div>
     </section>
+  );
+};
+
+export const StatBox = ({ value, label, className }) => (
+  <div
+    className={`bg-white/50 backdrop-blur-lg rounded-2xl shadow-xl p-5 border border-white/60 text-center w-52 ${className}`}
+  >
+    <p className="text-4xl font-bold text-purple-600">{value}</p>
+    <p className="text-sm font-semibold text-slate-700 mt-1">{label}</p>
+  </div>
+);
+
+export const FloatingCredibilityStats = () => {
+  const { scrollYProgress } = useScroll();
+
+  const opacity = useTransform(
+    scrollYProgress,
+    [0.01, 0.05, 0.85, 0.95],
+    [0, 1, 1, 0]
+  );
+  // Box 1: Floats from bottom-left towards the center
+  const y1 = useTransform(scrollYProgress, [0.0, 0.3], ["100vh", "-20vh"]);
+  const x1 = useTransform(scrollYProgress, [0.0, 0.7], ["-10vw", "25vw"]);
+
+  // Box 2: Floats from bottom-right, moving faster
+  const y2 = useTransform(scrollYProgress, [0.02, 0.7], ["120vh", "-50vh"]);
+  const x2 = useTransform(scrollYProgress, [0.02, 0.7], ["100vw", "50vw"]);
+
+  // Box 3: Floats up from the bottom, more slowly
+  const y3 = useTransform(scrollYProgress, [0.0, 0.8], ["110vh", "0vh"]);
+  const x3 = useTransform(scrollYProgress, [0.0, 0.8], ["-20vw", "10vw"]);
+
+  return (
+    <div className="hidden lg:block">
+      <motion.div
+        className="fixed top-0 left-0 z-0"
+        style={{ y: y1, x: x1, opacity }}
+      >
+        <StatBox value="$30M+" label="Funded Last Year" />
+      </motion.div>
+      <motion.div
+        className="fixed top-0 left-0 z-0"
+        style={{ y: y2, x: x2, opacity }}
+      >
+        <StatBox value="300+" label="Businesses Served" />
+      </motion.div>
+      <motion.div
+        className="fixed top-0 left-0 z-0"
+        style={{ y: y3, x: x3, opacity }}
+      >
+        <StatBox value="<24hrs" label="Fastest Funding" />
+      </motion.div>
+    </div>
   );
 };

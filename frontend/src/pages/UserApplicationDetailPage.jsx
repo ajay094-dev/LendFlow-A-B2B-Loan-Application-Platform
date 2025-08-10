@@ -153,65 +153,121 @@ export default function UserApplicationDetailPage() {
     if (!application) return <div className="p-8 text-center">No application data found.</div>;
 
     return (
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="max-w-5xl mx-auto p-4">
-            <Link to="/dashboard" className="text-indigo-600 font-semibold hover:underline mb-4 block">&larr; Back to Dashboard</Link>
-            
-            <div className="bg-white rounded-lg shadow-lg">
-                <div className="p-6 border-b flex justify-between items-center">
-                    <div>
-                        <h1 className="text-3xl font-bold text-gray-800">{application.funding_info?.business_name || `Application #${application.id}`}</h1>
-                        <p className="text-gray-500">Submitted on {formatValue('created_at', application.updated_at)}</p>
-                    </div>
-                    <StatusBadge status={application.status} />
-                </div>
-                <div className="rounded-b-lg overflow-hidden">
-                    <AccordionSection title="Funding Information" defaultOpen={true}>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6">
-                            {application.funding_info && Object.entries(application.funding_info).map(([key, value]) => <DetailItem key={key} itemKey={key} itemValue={value} />)}
-                        </div>
-                    </AccordionSection>
-                    <AccordionSection title="Company Information">
-                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6">
-                            {application.company_info && Object.entries(application.company_info).map(([key, value]) => <DetailItem key={key} itemKey={key} itemValue={value} />)}
-                        </div>
-                    </AccordionSection>
-                    <AccordionSection title="Financial Information">
-                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6">
-                            {application.financial_info && Object.entries(application.financial_info)
-                                .filter(([key]) => key !== 'debt_details')
-                                .map(([key, value]) => <DetailItem key={key} itemKey={key} itemValue={value} />)}
-                        </div>
-                        {application.financial_info?.debt_details?.length > 0 && (
-                            <div className="mt-4 pt-4 border-t">
-                                <h4 className="text-md font-semibold text-gray-700 mb-2">Debt Details</h4>
-                                <div className="space-y-3">
-                                    {application.financial_info.debt_details.map((debt, index) => (
-                                        <div key={index} className="p-3 border rounded-lg bg-white grid grid-cols-1 sm:grid-cols-2 gap-x-6">
-                                            <DetailItem itemKey="lender_name" itemValue={debt.lender_name} />
-                                            <DetailItem itemKey="remaining_balance" itemValue={debt.remaining_balance} />
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-                    </AccordionSection>
-                    <AccordionSection title="Ownership Information">
-                        {application.ownership_info?.owners?.map((owner, index) => (
-                            <div key={owner.id} className="mb-4 last:mb-0 p-4 bg-white rounded-lg border">
-                                <h4 className="font-semibold mb-2 text-gray-800">Owner #{index + 1} ({owner.ownershipPercentage}%)</h4>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6">
-                                    {Object.entries(owner).filter(([key]) => key !== 'ownershipPercentage' && key !== 'id').map(([key, value]) => <DetailItem key={key} itemKey={key} itemValue={value} />)}
-                                </div>
-                            </div>
-                        ))}
-                    </AccordionSection>
-                    <AccordionSection title="Application Documents">
-                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6">
-                            {application.document_info && Object.entries(application.document_info).map(([key, value]) => <DetailItem key={key} itemKey={key} itemValue={value} />)}
-                        </div>
-                    </AccordionSection>
-                </div>
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="max-w-5xl mx-auto p-4"
+      >
+        <Link
+          to="/dashboard"
+          className="text-indigo-600 font-semibold hover:underline mb-4 block"
+        >
+          &larr; Back to Dashboard
+        </Link>
+
+        <div className="bg-white rounded-lg shadow-lg">
+          <div className="p-6 border-b flex justify-between items-center">
+            <div>
+              <h1 className="text-3xl font-bold text-purple-600">
+                {application.funding_info?.business_name ||
+                  `Application #${application.id}`}
+              </h1>
+              <p className="text-gray-500">
+                Submitted on {formatValue("created_at", application.updated_at)}
+              </p>
             </div>
-        </motion.div>
+            <StatusBadge status={application.status} />
+          </div>
+          <div className="rounded-b-lg overflow-hidden">
+            <AccordionSection title="Funding Information" defaultOpen={true}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6">
+                {application.funding_info &&
+                  Object.entries(application.funding_info).map(
+                    ([key, value]) => (
+                      <DetailItem key={key} itemKey={key} itemValue={value} />
+                    )
+                  )}
+              </div>
+            </AccordionSection>
+            <AccordionSection title="Company Information">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6">
+                {application.company_info &&
+                  Object.entries(application.company_info).map(
+                    ([key, value]) => (
+                      <DetailItem key={key} itemKey={key} itemValue={value} />
+                    )
+                  )}
+              </div>
+            </AccordionSection>
+            <AccordionSection title="Financial Information">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6">
+                {application.financial_info &&
+                  Object.entries(application.financial_info)
+                    .filter(([key]) => key !== "debt_details")
+                    .map(([key, value]) => (
+                      <DetailItem key={key} itemKey={key} itemValue={value} />
+                    ))}
+              </div>
+              {application.financial_info?.debt_details?.length > 0 && (
+                <div className="mt-4 pt-4 border-t">
+                  <h4 className="text-md font-semibold text-gray-700 mb-2">
+                    Debt Details
+                  </h4>
+                  <div className="space-y-3">
+                    {application.financial_info.debt_details.map(
+                      (debt, index) => (
+                        <div
+                          key={index}
+                          className="p-3 border rounded-lg bg-white grid grid-cols-1 sm:grid-cols-2 gap-x-6"
+                        >
+                          <DetailItem
+                            itemKey="lender_name"
+                            itemValue={debt.lender_name}
+                          />
+                          <DetailItem
+                            itemKey="remaining_balance"
+                            itemValue={debt.remaining_balance}
+                          />
+                        </div>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
+            </AccordionSection>
+            <AccordionSection title="Ownership Information">
+              {application.ownership_info?.owners?.map((owner, index) => (
+                <div
+                  key={owner.id}
+                  className="mb-4 last:mb-0 p-4 bg-white rounded-lg border"
+                >
+                  <h4 className="font-semibold mb-2 text-gray-800">
+                    Owner #{index + 1} ({owner.ownershipPercentage}%)
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6">
+                    {Object.entries(owner)
+                      .filter(
+                        ([key]) => key !== "ownershipPercentage" && key !== "id"
+                      )
+                      .map(([key, value]) => (
+                        <DetailItem key={key} itemKey={key} itemValue={value} />
+                      ))}
+                  </div>
+                </div>
+              ))}
+            </AccordionSection>
+            <AccordionSection title="Application Documents">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6">
+                {application.document_info &&
+                  Object.entries(application.document_info).map(
+                    ([key, value]) => (
+                      <DetailItem key={key} itemKey={key} itemValue={value} />
+                    )
+                  )}
+              </div>
+            </AccordionSection>
+          </div>
+        </div>
+      </motion.div>
     );
 }

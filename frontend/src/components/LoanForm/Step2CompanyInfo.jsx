@@ -67,7 +67,7 @@ export default function Step2CompanyInfo() {
   const navigate = useNavigate();
   const { applicationData, saveStatus } = useLoanForm();
   const companyInfoData = applicationData.company_info;
-  console.log("Company Info Data:", companyInfoData);
+  // console.log("Company Info Data:", companyInfoData);
 
   const {
     register,

@@ -30,7 +30,7 @@ const MaskedInputField = ({
           {...rest}
           value={String(field.value || "")}
           unmask={true}
-          onAccept={(value, maskRef) => field.onChange(maskRef.unmaskedValue)} // Use unmaskedValue for clean data
+          onAccept={(value, maskRef) => field.onChange(maskRef.unmaskedValue)}
           placeholder={placeholder}
           className="w-full border px-3 py-2 rounded border-gray-300 focus:ring-indigo-500 focus:border-indigo-500"
         />
@@ -78,7 +78,7 @@ export default function Step1BusinessDetails() {
   const gaBeginEventSent = useRef(false);
 
   const fundingInfoData = applicationData.funding_info;
-  console.log("Funding Info Data:", fundingInfoData);
+  // console.log("Funding Info Data:", fundingInfoData);
 
   const {
     register,

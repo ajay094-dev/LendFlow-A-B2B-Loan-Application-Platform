@@ -50,7 +50,6 @@ class ApplicationDataAPIView(APIView):
 
         data = request.data
         
-        # This logic for updating related models remains correct
         if 'funding_info' in data:
             FundingInfo.objects.update_or_create(
                 application=application, defaults=data.get('funding_info')
@@ -59,7 +58,6 @@ class ApplicationDataAPIView(APIView):
             CompanyInfo.objects.update_or_create(
                 application=application, defaults=data.get('company_info')
             )
-        # ... (and so on for your other info models)
         if 'financial_info' in data:
             FinancialInfo.objects.update_or_create(
                 application=application, defaults=data.get('financial_info')
@@ -78,7 +76,7 @@ class ApplicationDataAPIView(APIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
-# We will also need a simple view to handle the final submission status change
+
 class ApplicationSubmitAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -89,13 +87,73 @@ class ApplicationSubmitAPIView(APIView):
                 user=request.user,
                 status=LoanApplication.ApplicationStatus.DRAFT
             ).latest('created_at')
-            
-            application.status = LoanApplication.ApplicationStatus.SUBMITTED
-            application.save()
-            return Response({"status": "Application submitted successfully."}, status=status.HTTP_200_OK)
         except LoanApplication.DoesNotExist:
             return Response({"error": "No draft application found to submit."}, status=status.HTTP_404_NOT_FOUND)
 
+        missing_steps = []
+        if not hasattr(application, 'funding_info'):
+            missing_steps.append("Step 1: Funding Information")
+        if not hasattr(application, 'company_info'):
+            missing_steps.append("Step 2: Company Information")
+        if not hasattr(application, 'financial_info'):
+            missing_steps.append("Step 3: Financial Information")
+        if not hasattr(application, 'ownership_info'):
+            missing_steps.append("Step 4: Ownership Information")
+        if not hasattr(application, 'document_info'):
+            missing_steps.append("Step 5: Document Upload")
+
+        if missing_steps:
+            error_message = "Your application is incomplete. Please fill out the following sections: " + ", ".join(missing_steps)
+            return Response(
+                {"error": error_message},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+
+        # --- NEW LOGIC: RUN CREDIT CHECK ---
+        try:
+            # Get the first owner's data from the related OwnershipInfo
+            owner_data = application.ownership_info.owners[0]
+            ssn = owner_data.get('ssn')
+            dob_str = owner_data.get('dob')
+
+            # Format the DOB correctly for the microservice
+            dob_datetime = datetime.fromisoformat(dob_str.replace('Z', '+00:00'))
+            formatted_dob = dob_datetime.strftime('%Y-%m-%d')
+
+            # Call the microservice
+            microservice_url = "http://microservice:8001/run/equifax-credit-check"
+            headers = {"X-API-Key": settings.MICROSERVICE_API_KEY}
+            payload = {"ssn": ssn, "dob": formatted_dob}
+            
+            response = requests.post(microservice_url, headers=headers, json=payload, timeout=10)
+            response.raise_for_status()
+            credit_report = response.json()
+
+            # --- DECISION LOGIC ---
+            if credit_report.get('credit_score', 0) >= 650:
+                application.status = LoanApplication.ApplicationStatus.SUBMITTED
+                final_status = "SUBMITTED"
+            else:
+                application.status = LoanApplication.ApplicationStatus.REJECTED
+                final_status = "REJECTED"
+            
+            application.save()
+
+            return Response({
+                "final_status": final_status,
+                "message": "Application processed successfully.",
+                "credit_report": credit_report
+            }, status=status.HTTP_200_OK)
+
+        except (IndexError, KeyError, requests.exceptions.RequestException) as e:
+            # Handle errors like missing owner data or microservice failure
+            application.status = LoanApplication.ApplicationStatus.UNDER_REVIEW
+            application.save()
+            return Response(
+                {"final_status": "UNDER_REVIEW", "message": "Could not process credit check automatically. Your application will be reviewed manually.", "details": str(e)},
+                status=status.HTTP_200_OK
+            )
     
     
 class PrequalificationSubmitAPIView(APIView):
@@ -120,7 +178,7 @@ class PrequalificationSubmitAPIView(APIView):
                 rejection_reason = "A higher credit score is required for pre-qualification."
             
             if is_eligible:
-                calculated_amount = data['annual_revenue'] * decimal.Decimal('0.20')
+                calculated_amount = data['annual_revenue'] * decimal.Decimal('0.50')
                 eligible_amount = min(data['loan_amount'], calculated_amount)
             # --- End of Logic ---
 
@@ -180,8 +238,6 @@ class CompleteRegistrationAPIView(APIView):
             )
 
             if authenticated_user is not None:
-                # --- THIS IS THE FIX ---
-                # Create a response object
                 response = Response(
                     {"status": "Registration complete and user logged in."},
                     status=status.HTTP_200_OK
@@ -224,15 +280,12 @@ class UserApplicationStatusView(APIView):
     def get(self, request):
         user_apps = LoanApplication.objects.filter(user=request.user)
 
-        # 1. First, check for an active DRAFT.
         if user_apps.filter(status=LoanApplication.ApplicationStatus.DRAFT).exists():
             return Response({"status": "HAS_DRAFT_APPLICATION"})
 
-        # 2. If no draft, check for any other (e.g., SUBMITTED) applications.
         if user_apps.exists():
             return Response({"status": "HAS_SUBMITTED_APPLICATIONS"})
 
-        # 3. If no applications, check for a successful pre-qualification.
         latest_prequal = Prequalification.objects.filter(
             user=request.user, 
             is_eligible=True
@@ -243,7 +296,6 @@ class UserApplicationStatusView(APIView):
                 "prequal_amount": str(latest_prequal.eligible_amount)
             })
 
-        # 4. If none of the above, they are a new user.
         return Response({"status": "NEW_USER"})
 
 class AdminLoanApplicationDetailView(generics.RetrieveUpdateAPIView): 
@@ -262,7 +314,7 @@ class AdminLoanApplicationListView(generics.ListAPIView):
     Lists all submitted LoanApplications for admin users.
     """
     serializer_class = LoanApplicationListSerializer
-    permission_classes = [IsAdminUser] # Restricts access to staff users
+    permission_classes = [IsAdminUser] 
 
     def get_queryset(self):
         # Returns all applications, ordered by the most recent
@@ -326,18 +378,14 @@ class MockCreditCheckGatewayView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        # --- THIS IS THE FIX ---
         try:
-            # 2. Parse the incoming timestamp string from the frontend
             dob_datetime = datetime.fromisoformat(dob.replace('Z', '+00:00'))
-            # 3. Format it into the YYYY-MM-DD string the microservice expects
             formatted_dob = dob_datetime.strftime('%Y-%m-%d')
         except ValueError:
             return Response({"error": "Invalid DOB format received."}, status=status.HTTP_400_BAD_REQUEST)
         # ---------------------
 
-        microservice_url = "http://microservice:8001/run/mock-credit-check"
-
+        microservice_url = "http://microservice:8001/run/equifax-credit-check"
         headers = {
             "X-API-Key": settings.MICROSERVICE_API_KEY,
             "Content-Type": "application/json"
@@ -345,7 +393,7 @@ class MockCreditCheckGatewayView(APIView):
 
         payload = {
             "ssn": ssn,
-            "dob": formatted_dob # 4. Send the correctly formatted date
+            "dob": formatted_dob 
         }
 
         try:

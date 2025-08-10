@@ -96,6 +96,10 @@ const StatusIcon = ({ status }) => {
 };
 
 const formatLabel = (key) => {
+  if (typeof key !== "string") {
+    return "";
+  }
+
   const customLabels = {
     id: "ID",
     dob: "Date of Birth",
@@ -275,13 +279,14 @@ export default function ApplicationDetailPage() {
   const { mutate: runCreditCheck, isLoading: isCheckingCredit } = useMutation(
     (ownerData) => axios.post("/api/run-credit-check/", ownerData),
     {
-      onSuccess: (data) => {
-        setCreditCheckResult({ success: true, data: data.data });
+      onSuccess: (response) => {
+        setCreditCheckResult({ success: true, data: response.data });
       },
       onError: (error) => {
         setCreditCheckResult({
           success: false,
-          error: error.response?.data?.error || "An unknown error occurred.",
+          error:
+            error.response?.data?.detail?.error || "An unknown error occurred.",
         });
       },
     }
@@ -333,7 +338,8 @@ export default function ApplicationDetailPage() {
         <div className="lg:col-span-2 bg-white rounded-lg shadow-md">
           <div className="p-6 border-b">
             <h1 className="text-3xl font-bold text-gray-800">
-              {application.funding_info.business_name}
+              {application.funding_info?.business_name ||
+                `Application #${application.id}`}
             </h1>
             <p className="text-md text-gray-500">
               Application #{application.id}
@@ -438,7 +444,7 @@ export default function ApplicationDetailPage() {
               disabled={isCheckingCredit}
               className="w-full bg-blue-600 text-white font-bold py-2 px-4 rounded hover:bg-blue-700 disabled:bg-gray-400"
             >
-              {isCheckingCredit ? "Checking..." : "Run Credit Check"}
+              {isCheckingCredit ? "Checking..." : "Rerun Equifax Credit Check"}
             </button>
             {creditCheckResult && (
               <div
@@ -448,9 +454,16 @@ export default function ApplicationDetailPage() {
                     : "bg-red-100 text-red-800"
                 }`}
               >
-                {creditCheckResult.success
-                  ? `Success! Inserted ID: ${creditCheckResult.data.inserted_id}`
-                  : `Error: ${creditCheckResult.error}`}
+                {creditCheckResult.success ? (
+                  <div>
+                    <p className="font-bold">Credit Check Success!</p>
+                    <p>Score: {creditCheckResult.data.credit_score}</p>
+                    <p>Status: {creditCheckResult.data.status}</p>
+                    <p>Risk: {creditCheckResult.data.risk_level}</p>
+                  </div>
+                ) : (
+                  `Error: ${creditCheckResult.error}`
+                )}
               </div>
             )}
           </div>

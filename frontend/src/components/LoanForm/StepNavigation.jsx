@@ -7,13 +7,12 @@ export default function StepNavigation({ backPath, nextDisabled }) {
     const navigate = useNavigate();
     const location = useLocation();
     const handleSaveAndExit = () => {
-        // 4. Fire the GA event
-        ReactGA.event({
-            category: 'Main Application Funnel',
-            action: 'save_and_exit',
-            label: `Exited from: ${location.pathname}`, // Track which step they left from
-        });
-        navigate('/dashboard');
+      ReactGA.event({
+        category: "Main Application Funnel",
+        action: "save_and_exit",
+        label: `Exited from: ${location.pathname}`, // Track which step they left from
+      });
+      navigate("/dashboard");
     };
 
     return (
@@ -34,7 +33,7 @@ export default function StepNavigation({ backPath, nextDisabled }) {
             Save & Exit
           </button>
           <button
-            type="submit" // This button submits the form
+            type="submit"
             disabled={nextDisabled}
             className="bg-purple-500 text-white px-8 py-3 rounded-lg font-bold hover:bg-purple-700 disabled:bg-gray-400"
           >

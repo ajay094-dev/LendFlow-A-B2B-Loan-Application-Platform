@@ -20,6 +20,7 @@ import AdminRoute from './routes/AdminRoute';
 import AdminLayout from './admin/AdminLayout';
 import LandingPage from './pages/LandingPage';
 import UserApplicationDetailPage from './pages/UserApplicationDetailPage';
+import SubmissionRejectionPage from './pages/SubmissionRejectionPage';
 
 // Create a client
 const queryClient = new QueryClient();
@@ -50,6 +51,7 @@ function App() {
             }
           />
           <Route path="/loan/submitted" element={<SubmissionSuccessPage />} />
+          <Route path="/loan/rejected" element={<SubmissionRejectionPage />} /> 
           
             </Route>
             <Route element={<AdminRoute />}>

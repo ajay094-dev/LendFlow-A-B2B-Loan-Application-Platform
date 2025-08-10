@@ -104,24 +104,30 @@ export default function Step5Documents() {
     // Watch the values to enable/disable the final button
     const formValues = watch();
 
-    const { mutate: submitApplication} = useMutation(
-        () => axios.post('/api/application/submit/'),
+      const { mutate: submitApplication } = useMutation(
+        () => axios.post("/api/application/submit/"),
         {
-            onSuccess: () => {
-                ReactGA.event({
-                    category: 'Main Application Funnel',
-                    action: 'submit_application',
-                    label: 'Successful Final Submission',
-                    value: applicationData.funding_info?.loan_amount
-                });
-                navigate('/loan/submitted');
-            },
-            onError: (error) => {
-                console.error("Final submission failed:", error);
-                alert("There was an error submitting your application. Please try again.");
+          onSuccess: (response) => {
+            const { final_status, credit_report } = response.data;
+
+            if (final_status === "APPROVED" || final_status === "SUBMITTED") {
+              navigate("/loan/submitted");
+            } else if (final_status === "REJECTED") {
+              const reason = `Credit score of ${credit_report.credit_score} did not meet the minimum requirement.`;
+              navigate("/loan/rejected", { state: { reason } });
+            } else {
+              navigate("/loan/submitted");
             }
+          },
+          onError: (error) => {
+            console.error("Final submission failed:", error);
+            alert(
+              error.response?.data?.error ||
+                "There was an error submitting your application."
+            );
+          },
         }
-    );
+      );
 
     // This function now triggers the API call
     const handleFinalSubmit = () => {

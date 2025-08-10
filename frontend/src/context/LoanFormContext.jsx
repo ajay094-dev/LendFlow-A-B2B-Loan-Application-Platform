@@ -19,29 +19,22 @@ export function LoanFormProvider({ children }) {
   );
 
   const { mutate: autosave, status: saveStatus } = useMutation(
-    (payload) => axios.post('/api/application/data/', payload.dataToSave),
+    (payload) => axios.post("/api/application/data/", payload.dataToSave),
     {
-      // This function runs BEFORE the API call
       onMutate: async (payload) => {
-        // Cancel any outgoing refetches so they don't overwrite our optimistic update
-        await queryClient.cancelQueries('loanApplication');
+        await queryClient.cancelQueries("loanApplication");
 
-        // Snapshot the previous value
-        const previousData = queryClient.getQueryData('loanApplication');
+        const previousData = queryClient.getQueryData("loanApplication");
 
-        // Optimistically update to the new value
-        queryClient.setQueryData('loanApplication', payload.optimisticData);
+        queryClient.setQueryData("loanApplication", payload.optimisticData);
 
-        // Return a context object with the snapshotted value
         return { previousData };
       },
-      // If the mutation fails, use the context we returned to roll back
       onError: (err, newTodo, context) => {
-        queryClient.setQueryData('loanApplication', context.previousData);
+        queryClient.setQueryData("loanApplication", context.previousData);
       },
-      // Always refetch after error or success to make sure our data is correct
       onSettled: () => {
-        queryClient.invalidateQueries('loanApplication');
+        queryClient.invalidateQueries("loanApplication");
       },
     }
   );

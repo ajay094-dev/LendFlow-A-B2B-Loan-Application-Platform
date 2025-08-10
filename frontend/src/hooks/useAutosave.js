@@ -15,11 +15,8 @@ export function useAutosave(watch, stepKey) {
       }
     }
 
-    // Prepare the payload for the mutation
     const payload = {
-      // This is the data that will be sent to the API
       dataToSave: { [stepKey]: cleanedData },
-      // This is the data we will use for the immediate optimistic update
       optimisticData: {
         ...applicationData,
         [stepKey]: cleanedData,

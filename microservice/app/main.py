@@ -1,3 +1,4 @@
+import asyncio
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 import structlog
@@ -300,29 +301,79 @@ async def equifax_credit_check(request: Request, credit_check_request: CreditChe
     
     **Rate Limited:** 60 requests per minute per API key
     
-    Requires API key authentication. This is a placeholder - you'll need to implement actual Equifax API integration.
+    Requires API key authentication. Returns cached results when available (30-minute TTL),
+    indicated by the `from_cache` and `cache_timestamp` fields in the response.
+    This is a placeholder - you'll need to implement actual Equifax API integration.
+    
+    Mock rules (until real integration):
+    - Special cases: 000-00-0000 → 400 INVALID_SSN; 999-99-9999 → 404 NOT_FOUND; suffix 99 → 503 SERVICE_UNAVAILABLE; suffix 88 → ~2.5s delay
+    - Suffix mapping: 00(820 approved very_low), 01(740 approved low), 02(650 conditional medium), 03(580 declined high), 04(480 declined very_high),
+      05(300 thin_file unknown), 06(610 frozen unknown), 07(700 IDV required unknown), 08(695 pending medium), 09(850 premium minimal), 77(650 conditional medium), default(720 approved low)
+    Note: credit_score is int per schema; unknown cases use placeholder scores.
     """
     try:
         logger.info("Processing Equifax credit check", ssn=credit_check_request.ssn[:3]+"***")
         
-        # TODO: Implement actual Equifax API call
-        # Example structure for when you integrate:
-        # async with http_client as client:
-        #     response = await client.post(
-        #         "https://api.equifax.com/v1/credit-check",
-        #         json=credit_check_request.dict(),
-        #         headers={"Authorization": "Bearer YOUR_TOKEN"}
-        #     )
-        #     equifax_data = response.json()
+        # Check Redis cache first
+        redis_client = await get_redis()
+        cache_key = f"equifax_check:{credit_check_request.ssn}:{credit_check_request.dob}"
         
-        # Mock response for now
-        mock_equifax_response = {
-            "credit_score": 750,
-            "status": "approved",
-            "risk_level": "low",
-            "request_id": "EFX-2024-001",
-            "provider": "equifax"
+        cached_result = await redis_client.get(cache_key)
+        if cached_result:
+            logger.info("Returning cached Equifax result", ssn=credit_check_request.ssn[:3]+"***")
+            result_data = json.loads(cached_result)
+            # Add cache info to response
+            result_data["from_cache"] = True
+            result_data["cache_timestamp"] = result_data.get("cache_timestamp", get_utc_timestamp())
+            return EquifaxCreditCheckResponse(**result_data)
+        
+        # Build realistic mock behavior based on SSN
+        ssn_digits = "".join(ch for ch in credit_check_request.ssn if ch.isdigit())
+        ssn_suffix = ssn_digits[-2:] if len(ssn_digits) >= 2 else "00"
+
+        # Error scenarios (raise HTTP errors - don't cache these)
+        if credit_check_request.ssn == "000-00-0000":
+            raise HTTPException(status_code=400, detail={"error": "Invalid SSN format", "code": "INVALID_SSN"})
+        if credit_check_request.ssn == "999-99-9999":
+            raise HTTPException(status_code=404, detail={"error": "Applicant not found in credit database", "code": "NOT_FOUND"})
+        if ssn_suffix == "99":
+            raise HTTPException(status_code=503, detail={"error": "Credit service temporarily unavailable", "code": "SERVICE_UNAVAILABLE"})
+
+        # Delay scenario to simulate slow upstream
+        if ssn_suffix == "88":
+            await asyncio.sleep(2.5)
+        else:
+            await asyncio.sleep(0.3)
+
+        # Success scenarios mapping (schema-compliant)
+        mapping = {
+            "00": {"credit_score": 820, "status": "approved", "risk_level": "very_low"},
+            "01": {"credit_score": 740, "status": "approved", "risk_level": "low"},
+            "02": {"credit_score": 650, "status": "conditional_approval", "risk_level": "medium"},
+            "03": {"credit_score": 580, "status": "declined", "risk_level": "high"},
+            "04": {"credit_score": 480, "status": "declined", "risk_level": "very_high"},
+            # For cases where score might be unknown in real life, we still return a minimal valid score to satisfy schema
+            "05": {"credit_score": 300, "status": "thin_file", "risk_level": "unknown"},
+            "06": {"credit_score": 610, "status": "frozen", "risk_level": "unknown"},
+            "07": {"credit_score": 700, "status": "identity_verification_required", "risk_level": "unknown"},
+            "08": {"credit_score": 695, "status": "pending_review", "risk_level": "medium"},
+            "09": {"credit_score": 850, "status": "premium_approved", "risk_level": "minimal"},
+            "77": {"credit_score": 650, "status": "conditional_approval", "risk_level": "medium"},
         }
+
+        base = mapping.get(ssn_suffix, {"credit_score": 720, "status": "approved", "risk_level": "low"})
+        mock_equifax_response = {
+            "credit_score": base["credit_score"],
+            "status": base["status"],
+            "risk_level": base["risk_level"],
+            "request_id": f"EFX-2024-{ssn_suffix}",
+            "provider": "equifax",
+            "from_cache": False,
+            "cache_timestamp": get_utc_timestamp()
+        }
+        
+        # Cache the successful result for 30 minutes (shorter than mock endpoint)
+        await redis_client.setex(cache_key, 1800, json.dumps(mock_equifax_response))
         
         # Store in database for audit trail with proper timestamps
         db = await get_db()
@@ -336,16 +387,17 @@ async def equifax_credit_check(request: Request, credit_check_request: CreditChe
         
         await db.equifax_audit.insert_one(audit_record)
         
-        # logger.info("Equifax credit check completed", 
-        #            request_id=mock_equifax_response["request_id"],
-        #            credit_score=mock_equifax_response["credit_score"],
-        #            api_key_prefix=api_key[:8]+"***")
+        logger.info("Equifax credit check completed", 
+                   request_id=mock_equifax_response["request_id"],
+                   credit_score=mock_equifax_response["credit_score"],
+                   api_key_prefix=api_key[:8]+"***")
         
         return EquifaxCreditCheckResponse(**mock_equifax_response)
         
     except Exception as e:
         logger.error("Equifax credit check failed", error=str(e), ssn=credit_check_request.ssn[:3]+"***")
         raise HTTPException(status_code=500, detail=f"Equifax integration error: {str(e)}")
+
 
 # Performance monitoring endpoint (requires authentication)
 @app.get("/custom-metrics", include_in_schema=False)
