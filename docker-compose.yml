@@ -80,6 +80,8 @@ services:
       - mongo_data:/data/db
     restart: on-failure
     command: mongod --quiet
+    logging:
+      driver: "none"
 
 
   microservice:

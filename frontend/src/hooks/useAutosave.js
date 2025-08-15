@@ -24,7 +24,7 @@ export function useAutosave(watch, stepKey) {
     };
     autosave(payload);
 
-  }, 1500);
+  }, 1500,{maxWait: 10000});
 
   useEffect(() => {
     const subscription = watch((formData) => {
