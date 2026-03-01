@@ -1,4 +1,4 @@
-# LendFlow: A B2B Loan Application Platform with Resilient Autosave and Microservice Integration
+# LendFlow: A B2B Fintech Underwriting Platform with Resilient Autosave and Microservice Integration
 
 
 **A modern, enterprise-grade web application for streamlining the B2B loan application process, from initial pre-qualification to final submission and admin review.**
